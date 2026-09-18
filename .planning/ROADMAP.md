@@ -28,7 +28,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Admin 前端 dev server 运行中，修改 Admin 前端文件后浏览器热更新（Vite HMR）
   4. Uniapp 前端修改后 H5 实时编译热更新；小程序产物可在微信开发者工具中实时预览
   5. 本地环境通过安装向导完成初始化，注册 → 浏览商品 → 下单 → 后台管理全流程可走通
-**Plans**: TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Docker 后端栈（nginx/php-fpm/mysql/redis/queue 五服务）+ 安装向导初始化（DEV-01, DEV-02, DEV-05 安装段）
+- [ ] 01-02-PLAN.md — Admin/Uniapp 前端 dev 环境（HMR/实时编译/微信预览）+ 注册→下单→后台全流程验收（DEV-03, DEV-04, DEV-05 走通段）
 **Research flag**: 规划时对照离线文档镜像 `docs/www.tigshop.com/course/tigshopkf/` 核实安装向导的 PHP 扩展硬性清单，以及 Admin/Uniapp dev server 所需 Node 版本
 
 ### Phase 2: 服务器 Docker 化部署
@@ -52,5 +56,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 本地 Mac Docker 开发环境 | 0/? | Not started | - |
+| 1. 本地 Mac Docker 开发环境 | 0/2 | Not started | - |
 | 2. 服务器 Docker 化部署 | 0/? | Not started | - |
