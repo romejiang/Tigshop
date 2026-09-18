@@ -100,13 +100,52 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| （待路线图生成后填充） | — | Pending |
+| ENV-01 | Phase 1 | Pending |
+| ENV-02 | Phase 2 | Pending |
+| ENV-03 | Phase 2 | Pending |
+| ENV-04 | Phase 3 | Pending |
+| ENV-05 | Phase 1 | Pending |
+| TRADE-01 | Phase 5 | Pending |
+| TRADE-02 | Phase 4 | Pending |
+| TRADE-03 | Phase 4 | Pending |
+| TRADE-04 | Phase 4 | Pending |
+| TRADE-05 | Phase 4 | Pending |
+| TRADE-06 | Phase 3 | Pending |
+| TRADE-07 | Phase 4 | Pending |
+| USER-01 | Phase 5 | Pending |
+| USER-02 | Phase 6 | Pending |
+| USER-03 | Phase 5 | Pending |
+| USER-04 | Phase 5 | Pending |
+| SHIP-01 | Phase 5 | Pending |
+| SHIP-02 | Phase 5 | Pending |
+| SHIP-03 | Phase 5 | Pending |
+| ADMIN-01 | Phase 3 | Pending |
+| ADMIN-02 | Phase 5 | Pending |
+| ADMIN-03 | Phase 5 | Pending |
+| ADMIN-04 | Phase 5 | Pending |
+| ADMIN-05 | Phase 3 | Pending |
+| WEB-01 | Phase 5 | Pending |
+| WEB-02 | Phase 5 | Pending |
+| WEB-03 | Phase 5 | Pending |
+| WEB-04 | Phase 6 | Pending |
+| WEB-05 | Phase 6 | Pending |
+| SEC-01 | Phase 2 | Pending |
+| SEC-02 | Phase 3 | Pending |
+| SEC-03 | Phase 3 | Pending |
+| SEC-04 | Phase 3 | Pending |
+| SEC-05 | Phase 3 | Pending |
+| SEC-06 | Phase 2 | Pending |
+| OPS-01 | Phase 5 | Pending |
+| OPS-02 | Phase 7 | Pending |
+| OPS-03 | Phase 7 | Pending |
+| OPS-04 | Phase 7 | Pending |
 
 **Coverage:**
-- v1 requirements: 33 total
-- Mapped to phases: 待填充
-- Unmapped: 待填充
+- v1 requirements: 39 total
+- Mapped to phases: 39
+- Unmapped: 0
+
 
 ---
 *Requirements defined: 2026-09-19*
-*Last updated: 2026-09-19 after initial definition*
+*Last updated: 2026-09-19 after roadmap creation (traceability filled; v1 count corrected 33 → 39)*
