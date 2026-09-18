@@ -2,18 +2,18 @@
 
 ## What This Is
 
-基于开源电商系统 Tigshop（PHP 版，ThinkPHP 8）部署并二次开发的国内实物零售商城。核心策略是**先部署上线、在真实运营中迭代细节**，而不是预先规划大量定制开发——运营中发现的改进点进入后续 milestone 处理。
+基于开源电商系统 Tigshop（PHP 版，ThinkPHP 8）的自有电商项目。当前阶段只有两件事：**在本地 Mac 的 Docker 中跑起完整开发环境（改代码实时生效），以及用 Docker 把系统部署到云服务器上**。
 
 ## Core Value
 
-商城在国内云服务器上稳定运行，并完成真实交易闭环：浏览商品 → 下单 → 微信支付 → 履约发货。
+不改一行源代码，用 Docker 把 Tigshop 在本地（可开发调试、前后端热更新）和服务器（容器化隔离、可正常使用）都跑起来。
 
 ## Business Context
 
 - **Customer**: 国内消费者（C 端实物零售），运营方为项目所有者本人
-- **Revenue model**: 商品销售收入
-- **Success metric**: 上线后完成首笔真实微信支付订单
-- **Strategy notes**: 先跑通最小闭环再迭代；不猜测需求，运营中收集
+- **Revenue model**: 商品销售收入（上线运营后）
+- **Success metric**: 本地开发环境可流畅开发；服务器上商城可正常访问下单
+- **Strategy notes**: 先原样跑起来，运营/使用中发现问题再针对性修改
 
 ## Requirements
 
@@ -21,60 +21,55 @@
 
 Tigshop 开源版开箱即用的能力（2026-09-19 代码库映射确认）：
 
-- ✓ 商品/分类/品牌/库存管理 — 现有（`php/app/adminapi/` + `php/app/api/`）
-- ✓ 订单全流程（购物车/下单/支付/售后/退款） — 现有
-- ✓ 会员体系（注册/登录/地址/余额/收藏） — 现有
-- ✓ 管理后台 SPA（Vue3 + Element Plus） — 现有 `view/Tigshop-Admin/`
-- ✓ 移动端商城（Uniapp 源码，可编译 H5/微信小程序/App） — 现有 `view/Tigshop-Uniapp/`
-- ✓ PC 商城前台 — 现有编译产物 `php/public/pc/`（Nuxt3 SSR 构建；**源码不在本仓库**）
-- ✓ 微信生态 SDK（easywechat 6.7：小程序登录/微信支付/公众号） — 依赖已内置，待配置
-- ✓ 安装向导与队列/任务体系（think-queue + Redis） — 现有 `php/public/install/`、`php/app/job/`
+- ✓ 商品/订单/会员/营销/装修等完整单商户商城功能 — 现有（`php/app/`）
+- ✓ 管理后台 SPA — 现有 `view/Tigshop-Admin/`（Vite 可热更新）
+- ✓ 移动端商城 Uniapp 源码（H5/小程序实时编译） — 现有 `view/Tigshop-Uniapp/`
+- ✓ PC 商城预构建产物 — 现有 `php/public/pc/`
+- ✓ 安装向导 — 现有 `php/public/install/`
+- ✓ `vendor/` 已随仓库提交 — Docker 构建无需 composer install，直接复制即可
 
 ### Active
 
-v1 目标：完整部署上线，进入可运营状态。
+v1 目标：本地可开发，线上可运行。
 
-- [ ] 服务器运行环境搭建（PHP 8.0+ / MySQL 5.7+ / Redis 5+ / Nginx）
-- [ ] Tigshop 安装初始化（install 向导 / `.env` / 数据库导入）
-- [ ] 域名绑定 + HTTPS 证书
-- [ ] 管理后台上线可用
-- [ ] PC 商城上线（先用编译产物；源码获取方式部署阶段确认）
-- [ ] H5 移动商城上线（Uniapp 源码构建）
-- [ ] 微信小程序构建、提审、发布
-- [ ] 微信支付商户号对接，跑通真实支付与退款
-- [ ] 上线前安全加固（处理 CONCERNS.md：硬编码 JWT 密钥、CORS 全开放、安装脚本风险等）
+- [ ] 本地 Mac Docker 一键启动完整开发环境（Nginx + PHP + MySQL + Redis 容器）
+- [ ] PHP 源码 volume 挂载，本地修改 PHP 刷新即生效
+- [ ] Admin 前端 Vite 热更新、Uniapp 前端实时编译
+- [ ] 本地全流程可走通（安装向导 → 注册 → 下单 → 后台管理）
+- [ ] 服务器全容器化部署（与服务器上其他程序隔离），域名 + HTTPS，可调试
 
 ### Out of Scope
 
-- B2B2C 多商户 / O2O 多门店 / 跨境多语言 / B2B 批发 — Tigshop Pro 版功能，开源版不含，需要时再评估授权
-- Java 版后端 — 本仓库 `java/` 仅为占位目录，技术栈已选定 PHP
-- 支付宝 / PayPal — 首发仅微信支付，后续按运营需求接入
-- 预先的大规模定制开发 — 与"先运营后迭代"策略冲突，刻意排除
-- PC 前台深度定制 — 源码不在本仓库，先以编译产物 + 后台装修能力满足
+- **任何源代码修改**（含安全加固类重构） — 保持与上游 tigshop 一致，确保可持续同步上游更新；发现问题先记录，确需修改时单独评估
+- vendor/ 移出 git、依赖钉版等仓库卫生 — 用户明确不需要，vendor 入库反而简化 Docker 构建
+- JWT 密钥硬编码、CORS 等代码级隐患的修复 — 同上，记录于 `.planning/codebase/CONCERNS.md` 备查
+- 微信支付对接、小程序发布、营销启用、OSS/CDN — 部署之后的运营准备事项，属 v2
+- Pro 版功能（多商户/O2O/跨境/批发等） — 本仓库无代码
 
 ## Context
 
-- **代码库地图**: `.planning/codebase/`（7 份文档，2026-09-19 映射，基线 commit `a182f168`）
-- **官方开发文档离线镜像**: `docs/www.tigshop.com/course/tigshopkf/index.html`（35 篇，含系统结构、数据库结构、前后端开发指南）
-- **技术栈**: PHP 8.0+ / ThinkPHP 8（后端），Vue3 + Vite + Element Plus（Admin），Uniapp + uview-plus（移动端），MySQL + Redis（数据层）
-- **已有资源**: 国内云服务器、已备案域名、微信小程序账号、微信支付商户号 —— 无采购/注册类阻塞项
-- **已知风险**: 见 `.planning/codebase/CONCERNS.md`（硬编码 JWT 密钥、CORS `*`、安装脚本 SQL 注入、vendor 随仓库提交等），部署阶段逐项处理
+- **代码库地图**: `.planning/codebase/`（7 份文档，2026-09-19）
+- **官方开发文档离线镜像**: `docs/www.tigshop.com/course/tigshopkf/index.html`（35 篇，含部署 FAQ、前端开发指南）
+- **技术栈**: PHP 8.0+ / ThinkPHP 8，Vue3 + Vite + Element Plus（Admin），Uniapp（移动端），MySQL + Redis
+- **已有资源**: 国内云服务器（运行着其他程序 → 必须容器化隔离）、已备案域名、微信小程序账号、微信支付商户号
+- **上游跟踪**: 本仓库克隆自 tigshop 官方仓库，需保留跟踪上游更新的能力（git diff 最小化）
 
 ## Constraints
 
-- **Tech stack**: PHP 版（ThinkPHP 8）— 用户明确选择，不考虑 Java 版
-- **Licensing**: Apache-2.0，"Powered by Tigshop" 版权标识原则上需保留（购买授权可后台隐藏）
-- **Payment**: 首发仅微信支付（商户号已就绪）
-- **Region**: 国内云服务器 + 已备案域名，无跨境需求
+- **源码冻结**: 不修改 Tigshop 源代码 — 保持与上游同步能力，这是最高优先级约束
+- **Docker 全覆盖**: 本地与服务器所有组件（含 MySQL/Redis）都运行在 Docker 中 — 服务器还有其他程序，必须环境隔离
+- **Tech stack**: PHP 版（ThinkPHP 8）— 不考虑 Java 版
+- **Licensing**: Apache-2.0，"Powered by Tigshop" 版权标识保留
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| 选用 Tigshop PHP 版做底座 | 100% 开源无加密、企业级功能闭环、避免从零开发 | — Pending |
-| 先部署后迭代（运营驱动需求） | 用户明确策略：真实运营中发现改进点，避免猜测式开发 | — Pending |
-| 首发仅微信支付 | 最小交易闭环；支付宝/PayPal 依赖已内置，按需启用 | — Pending |
-| PC 前台先用编译产物 | Nuxt3 源码不在本仓库；后台装修能力先行满足品牌需求 | — Pending |
+| 选用 Tigshop PHP 版做底座 | 100% 开源、功能完整、避免从零开发 | — Pending |
+| 不修改源代码，原样部署 | 保持与上游同步能力；使用中发现问题再针对性调整 | — Pending |
+| 本地开发环境全 Docker 化 | 环境一致、可复制、不污染 Mac 本机 | — Pending |
+| 服务器全 Docker 化部署 | 服务器运行其他程序，必须隔离；便于迁移重建 | — Pending |
+| 放弃初版 7 阶段规划（含安全加固/仓库卫生） | 与"不改源码"约束冲突，复杂度超出当前需要 | ✓ 已废弃 2026-09-19 |
 
 ## Evolution
 
@@ -94,4 +89,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-09-19 after initialization*
+*Last updated: 2026-09-19 after scope reset（用户明确：不改源码、全 Docker、只做本地开发环境+服务器部署）*

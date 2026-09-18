@@ -1,98 +1,50 @@
 # Requirements: FastShop（基于 Tigshop 的自有电商系统）
 
 **Defined:** 2026-09-19
-**Core Value:** 商城在国内云服务器上稳定运行，并完成真实交易闭环：浏览商品 → 下单 → 微信支付 → 履约发货。
+**Core Value:** 不改一行源代码，用 Docker 把 Tigshop 在本地（可开发调试、前后端热更新）和服务器（容器化隔离、可正常使用）都跑起来。
 
 ## v1 Requirements
 
-v1 = 部署上线进入可运营状态。除标注[代码]外，全部为部署/配置类需求，无需新业务开发。
+v1 = 本地开发环境 + 服务器部署。全部为环境/配置类工作，**不修改任何 Tigshop 源代码**。
 
-### 环境与部署 (ENV)
+### 本地开发环境 (DEV)
 
-- [ ] **ENV-01**: 服务器运行环境就绪（Ubuntu 22.04 + Nginx + PHP 8.3 FPM + MySQL 8.0 + Redis 7.2 + 防火墙规则）
-- [ ] **ENV-02**: Tigshop 代码部署到服务器，通过安装向导完成初始化，数据库导入成功
-- [ ] **ENV-03**: 已备案域名绑定，HTTPS 证书生效，全站强制 HTTPS
-- [ ] **ENV-04**: 队列 worker 常驻运行（systemd 守护 `queue:listen`），超时订单/通知任务正常消费
-- [ ] **ENV-05**: 仓库卫生：`vendor/` 与 `.env.production` 移出 git 跟踪，`composer.json` 依赖钉版
+- [ ] **DEV-01**: Mac 本地用 docker-compose 一键启动完整环境（Nginx + PHP-FPM + MySQL + Redis 容器），版本满足 Tigshop 安装要求（PHP ≥ 8.0，建议 8.3；MySQL 8.0；Redis 7）
+- [ ] **DEV-02**: PHP 源码以 volume 挂载进容器，本地修改 PHP 文件后刷新页面即生效（无需重建镜像）
+- [ ] **DEV-03**: Admin 前端开发模式运行（Vite dev server），修改 Vue/TS 文件浏览器热更新（HMR）
+- [ ] **DEV-04**: Uniapp 前端开发模式运行，H5 实时编译热更新；小程序可通过微信开发者工具实时预览
+- [ ] **DEV-05**: 本地环境通过安装向导完成初始化，注册 → 浏览 → 下单 → 后台管理全流程可走通
 
-### 交易闭环 (TRADE)
+### 服务器部署 (DEPLOY)
 
-- [ ] **TRADE-01**: 用户可浏览商品（分类/搜索/详情）并加入购物车下单
-- [ ] **TRADE-02**: 用户可用微信支付完成付款，异步回调正确更新订单状态
-- [ ] **TRADE-03**: 微信支付商户号配置完成（easywechat 6.7，证书/公钥模式全套一致）
-- [ ] **TRADE-04**: 支付与退款回调地址（`/api/order/pay/notify`、`/api/order/pay/refundNotify`）公网 HTTPS 可达且不被 JWT 拦截
-- [ ] **TRADE-05**: 用户可申请退款/售后，商家后台可处理并原路退款
-- [ ] **TRADE-06**: 超时未支付订单自动取消（依赖队列 worker）
-- [ ] **TRADE-07**: 0.01 元真实支付 + 主动退款全链路演练通过
-
-### 用户体系 (USER)
-
-- [ ] **USER-01**: 用户可用手机号验证码注册/登录
-- [ ] **USER-02**: 用户可在微信小程序内授权登录
-- [ ] **USER-03**: 用户可管理收货地址
-- [ ] **USER-04**: 用户可查看自己的订单历史与物流状态
-
-### 物流 (SHIP)
-
-- [ ] **SHIP-01**: 商家可配置运费模板
-- [ ] **SHIP-02**: 商家可配置物流公司，发货时填写运单号
-- [ ] **SHIP-03**: 用户可在订单中查看物流信息
-
-### 管理后台 (ADMIN)
-
-- [ ] **ADMIN-01**: 管理员可登录后台，RBAC 权限校验生效
-- [ ] **ADMIN-02**: 商品/分类/品牌/SKU/库存管理可用，商品数据完成初始化
-- [ ] **ADMIN-03**: 订单管理（发货/退款处理/导出）可用
-- [ ] **ADMIN-04**: 基础站点设置完成（名称、Logo、客服、用户协议、备案号）
-- [ ] **ADMIN-05**: 后台访问路径已自定义（非默认 `/admin`），默认管理员密码已修改
-
-### 前端发布 (WEB)
-
-- [ ] **WEB-01**: PC 商城上线（仓库预构建产物由 Nginx 直出）
-- [ ] **WEB-02**: H5 移动商城上线（Uniapp `build:h5` 产物部署到 `public/mobile/`）
-- [ ] **WEB-03**: 移动端首页 DIY 装修基础配置完成
-- [ ] **WEB-04**: 微信小程序构建、提审通过并发布（类目"商家自营 > 实物电商"）
-- [ ] **WEB-05**: 小程序合法域名配置完成（API 域名 + OSS/CDN 域名）
-
-### 安全加固 (SEC)
-
-- [ ] **SEC-01**: `public/install/` 安装后删除 + `install.lock` + Nginx deny
-- [ ] **SEC-02**: [代码] JWT 密钥改为从环境变量读取，移除 `AccessTokenService` 硬编码 key
-- [ ] **SEC-03**: [代码] 移除兜底/默认凭据逻辑，管理员密码已更换
-- [ ] **SEC-04**: [代码] CORS 从 `*` 收紧为域名白名单
-- [ ] **SEC-05**: 敏感接口（如 `/adminapi/common/tool/creat`）在 Nginx 层屏蔽
-- [ ] **SEC-06**: 生产配置：`APP_DEBUG=false`，`.env` 权限 0600，密钥随机生成
-
-### 运维就绪 (OPS)
-
-- [ ] **OPS-01**: 对象存储（OSS 或 COS）+ CDN 启用，商品图片走对象存储
-- [ ] **OPS-02**: 备份策略就位（代码/数据库/`.env`/上传文件/证书）并演练过一次恢复
-- [ ] **OPS-03**: 监控告警就位（云监控 + 队列积压监控 + logrotate）
-- [ ] **OPS-04**: 消息通知可用：微信模板消息 + 邮件（下单/发货/签收）
+- [ ] **DEPLOY-01**: 服务器上全部组件容器化运行（Nginx / PHP / MySQL / Redis / 队列 worker），与服务器上其他程序完全隔离
+- [ ] **DEPLOY-02**: 已备案域名绑定，HTTPS 证书生效
+- [ ] **DEPLOY-03**: 队列 worker 容器常驻运行，超时订单/通知任务正常消费
+- [ ] **DEPLOY-04**: 可调试：容器日志、shell、数据库均可访问，问题可定位
+- [ ] **DEPLOY-05**: 商城可正常访问：PC 端、H5、管理后台均可用，注册 → 下单流程走通（支付可后续配置）
+- [ ] **DEPLOY-06**: 部署层最小防护（不改源码，仅环境配置）：`APP_DEBUG=false`、安装向导锁定、Nginx 层屏蔽 install 路径
 
 ## v2 Requirements
 
-上线后按运营数据决策，全部后台配置启用，无代码开发：
+部署完成、实际使用后按需启用（均为配置类，不改源码）：
 
-- **MKT-01**: 优惠券 + 满减/满赠启用
-- **MKT-02**: 秒杀或拼团（二选一先跑）
-- **MKT-03**: 会员等级 + 积分 + 签到
-- **NOTF-01**: 阿里云短信通知（签名/模板审核）
-- **APP-01**: Uniapp 打包 Android/iOS APP
-- **PAY-01**: 支付宝支付接入（SDK 已内置，仅配置）
-- **SHIP-01**: 电子面单 + 批量打单（单量上来后）
-- **STAT-01**: 销售/访问/会员统计面板深度使用 + 对账单导出
+- **PAY-01**: 微信支付商户号对接（easywechat 配置 + 回调联通，纯配置）
+- **MP-01**: 微信小程序构建、提审、发布
+- **OPS-01**: 对象存储 OSS/COS + CDN
+- **OPS-02**: 备份策略与监控告警
+- **UPSTREAM-01**: 建立上游同步工作流（git remote upstream，定期合并官方更新）
+- **MKT-01**: 营销功能启用（优惠券/满减等，后台配置）
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| 多商户 B2B2C / O2O / 跨境 / B2B 批发 / 分销 / IM 客服 / 砍价 / 预售 | Tigshop Pro 版功能，本仓库无代码（路由实证），需要时评估授权 |
-| 储值/提现 | 单用途预付卡合规风险（资金存管/备案），v1 不开 |
-| PC 前台 SSR / 深度定制 | Nuxt3 源码不在本仓库，先用预构建产物 |
-| Swoole 协程运行 | PRO 版专属分支（IS_PRO=1），单人运维复杂度不值得 |
-| 多语言 | 国内单市场，无需求 |
-| 小程序直播 | 依赖小程序后台直播能力，不属于本仓库功能 |
+| 修改 Tigshop 源代码（含安全加固重构） | 保持与上游同步能力，是最高优先级约束；发现问题先记录再评估 |
+| vendor/ 移出 git、依赖钉版等仓库卫生 | 用户明确不需要；vendor 入库反而简化 Docker 构建 |
+| JWT 硬编码密钥、CORS `*` 等代码级修复 | 同上（源码冻结）；已记录在 `.planning/codebase/CONCERNS.md` 备查 |
+| Pro 版功能（多商户/O2O/跨境/批发/分销/IM/砍价/预售） | 本仓库无代码，需要时评估授权 |
+| 储值/提现 | 预付卡合规风险 |
+| APP 打包、短信通知、多语言、Swoole | 当前无需求 |
 
 ## Traceability
 
@@ -100,52 +52,23 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ENV-01 | Phase 1 | Pending |
-| ENV-02 | Phase 2 | Pending |
-| ENV-03 | Phase 2 | Pending |
-| ENV-04 | Phase 3 | Pending |
-| ENV-05 | Phase 1 | Pending |
-| TRADE-01 | Phase 5 | Pending |
-| TRADE-02 | Phase 4 | Pending |
-| TRADE-03 | Phase 4 | Pending |
-| TRADE-04 | Phase 4 | Pending |
-| TRADE-05 | Phase 4 | Pending |
-| TRADE-06 | Phase 3 | Pending |
-| TRADE-07 | Phase 4 | Pending |
-| USER-01 | Phase 5 | Pending |
-| USER-02 | Phase 6 | Pending |
-| USER-03 | Phase 5 | Pending |
-| USER-04 | Phase 5 | Pending |
-| SHIP-01 | Phase 5 | Pending |
-| SHIP-02 | Phase 5 | Pending |
-| SHIP-03 | Phase 5 | Pending |
-| ADMIN-01 | Phase 3 | Pending |
-| ADMIN-02 | Phase 5 | Pending |
-| ADMIN-03 | Phase 5 | Pending |
-| ADMIN-04 | Phase 5 | Pending |
-| ADMIN-05 | Phase 3 | Pending |
-| WEB-01 | Phase 5 | Pending |
-| WEB-02 | Phase 5 | Pending |
-| WEB-03 | Phase 5 | Pending |
-| WEB-04 | Phase 6 | Pending |
-| WEB-05 | Phase 6 | Pending |
-| SEC-01 | Phase 2 | Pending |
-| SEC-02 | Phase 3 | Pending |
-| SEC-03 | Phase 3 | Pending |
-| SEC-04 | Phase 3 | Pending |
-| SEC-05 | Phase 3 | Pending |
-| SEC-06 | Phase 2 | Pending |
-| OPS-01 | Phase 5 | Pending |
-| OPS-02 | Phase 7 | Pending |
-| OPS-03 | Phase 7 | Pending |
-| OPS-04 | Phase 7 | Pending |
+| DEV-01 | Phase 1 | Pending |
+| DEV-02 | Phase 1 | Pending |
+| DEV-03 | Phase 1 | Pending |
+| DEV-04 | Phase 1 | Pending |
+| DEV-05 | Phase 1 | Pending |
+| DEPLOY-01 | Phase 2 | Pending |
+| DEPLOY-02 | Phase 2 | Pending |
+| DEPLOY-03 | Phase 2 | Pending |
+| DEPLOY-04 | Phase 2 | Pending |
+| DEPLOY-05 | Phase 2 | Pending |
+| DEPLOY-06 | Phase 2 | Pending |
 
 **Coverage:**
-- v1 requirements: 39 total
-- Mapped to phases: 39
+- v1 requirements: 11 total
+- Mapped to phases: 11
 - Unmapped: 0
-
 
 ---
 *Requirements defined: 2026-09-19*
-*Last updated: 2026-09-19 after roadmap creation (traceability filled; v1 count corrected 33 → 39)*
+*Last updated: 2026-09-19 — traceability filled after roadmap revision（2 phases: 本地 Docker 开发环境 + 服务器 Docker 化部署）*
