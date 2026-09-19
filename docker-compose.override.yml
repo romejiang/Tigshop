@@ -1,0 +1,28 @@
+# FastShop 本地开发编排项（Phase 1 新增资产；compose 自动与 base 合并）
+# 仅含本地开发特有项：源码 bind mount、dev ini、宿主端口映射
+# MySQL/Redis 端口绑 127.0.0.1 防局域网暴露；8080 有意全网卡绑定供 H5/小程序真机调试
+services:
+  nginx:
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./php:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+  php:
+    volumes:
+      - ./php:/var/www/html
+      - ./docker/php/zz-dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
+
+  queue:
+    volumes:
+      - ./php:/var/www/html
+      - ./docker/php/zz-dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
+
+  mysql:
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+
+  redis:
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"

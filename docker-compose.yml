@@ -1,0 +1,53 @@
+# FastShop 后端全栈 base 编排（Phase 1 新增资产；环境无关，Phase 2 生产部署复用）
+# 本地开发项（bind mount、dev ini、宿主端口）一律放 docker-compose.override.yml
+# 依据：.planning/phases/01-mac-docker/01-RESEARCH.md Code Examples §1 + 01-SKELETON.md 决策表
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - php
+
+  php:
+    build: ./docker/php
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  queue:
+    build: ./docker/php
+    command: php /var/www/html/think queue:listen
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: tigshop
+      MYSQL_USER: tigshop
+      MYSQL_PASSWORD: ${DB_PASSWORD:-tigshop123456}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: redis:7.2-alpine
+    volumes:
+      - redis-data:/data
+
+volumes:
+  mysql-data:
+  redis-data:
