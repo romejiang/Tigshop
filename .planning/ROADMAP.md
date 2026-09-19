@@ -59,7 +59,17 @@ Plans:
   4. 可查看容器日志、进入容器 shell、连接数据库，线上问题可定位
   5. H5、管理后台均可正常访问，注册 → 浏览 → 下单流程走通；`APP_DEBUG=false`、安装向导已锁定、Nginx 层屏蔽 install 路径（访问返回 404/403）
 
-**Plans**: TBD
+**Plans**: 3 plans（2 waves）
+
+Plans:
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — 生产后端部署资产：compose.prod/prod.conf/zz-prod.ini/Dockerfile 锁版四件套（tracer）+ 服务器链路脚本（push-code/preflight/up/install/verify）（DEPLOY-01, DEPLOY-03, DEPLOY-06）
+- [ ] 02-02-PLAN.md — 前端构建与 OSS/CDN 发布流水线：build 双脚本（env 守门断言）+ ossutil64 上传 + CDN 刷新（DEPLOY-05）
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-03-PLAN.md — 分步部署手册（scripts/README.md）+ Caddy 反代片段 + 端到端验收清单（DEPLOY-02, DEPLOY-04, DEPLOY-05）
 **Context**: `.planning/phases/02-docker/02-CONTEXT.md`（2026-09-19 discuss-phase 产出，含域名/OSS bucket/CDN 全部决策）
 **Research flag**: 微信支付对接为 v2（PAY-01），本阶段不涉及；仅需保证部署架构不阻碍后续支付回调公网可达
 
