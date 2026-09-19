@@ -59,13 +59,13 @@ Plans:
   4. 可查看容器日志、进入容器 shell、连接数据库，线上问题可定位
   5. H5、管理后台均可正常访问，注册 → 浏览 → 下单流程走通；`APP_DEBUG=false`、安装向导已锁定、Nginx 层屏蔽 install 路径（访问返回 404/403）
 
-**Plans**: 1/3 plans executed（2 waves）
+**Plans**: 2/3 plans executed（2 waves）
 
 Plans:
 **Wave 1**
 
 - [x] 02-01-PLAN.md — 生产后端部署资产：compose.prod/prod.conf/zz-prod.ini/Dockerfile 锁版四件套（tracer）+ 服务器链路脚本（push-code/preflight/up/install/verify）（DEPLOY-01, DEPLOY-03, DEPLOY-06）
-- [ ] 02-02-PLAN.md — 前端构建与 OSS/CDN 发布流水线：build 双脚本（env 守门断言）+ ossutil64 上传 + CDN 刷新（DEPLOY-05）
+- [x] 02-02-PLAN.md — 前端构建与 OSS/CDN 发布流水线：build 双脚本（env 守门断言）+ ossutil64 上传 + CDN 刷新（DEPLOY-05）
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -82,4 +82,4 @@ Phases execute in numeric order: 1 → 2
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. 本地 Mac Docker 开发环境 | 2/2 | Complete    | 2026-09-19 |
-| 2. 服务器 Docker 化部署 | 1/3 | In Progress|  |
+| 2. 服务器 Docker 化部署 | 2/3 | In Progress|  |

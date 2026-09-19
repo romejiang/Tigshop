@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: 服务器 Docker 化部署
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-09-19T18:35:03.304Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-09-19T18:49:24.884Z"
 last_activity: 2026-09-20
 last_activity_desc: Phase 02 execution started
-state_head: 8c9e2302d5005d28e02e022b563acea62a8d21f2
+state_head: 67981208c33221e5256ba7adef39e4acfd975c94
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 ## Current Position
 
 Phase: 02 (服务器 Docker 化部署) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-09-20 — Phase 02 execution started
 
@@ -61,6 +61,7 @@ Progress: [█████░░░░░] 50%
 | Phase 01 P01 | 13min | 2 tasks | 8 files |
 | Phase 01 P02 | 28min | 3 tasks | 3 files |
 | Phase 02 P01 | 17min | 3 tasks | 10 files |
+| Phase 02 P02 | 7min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,8 @@ Recent decisions affecting current work:
 - [Phase 01]: [Phase 01] Admin .env.development 的 VITE_BASE_DIR 必须留空（同时驱动 vite base 与 vue-router history base）；Uniapp VITE_API_URL 必须显式非空（H5 缺省打 3000 自身、小程序打空串）（01-02）
 - [Phase 01]: [Phase 01] pure.sql 实测自带分类树与 4 个已上架演示商品——研究 Pitfall #3『pure 无商品』结论修正，UAT 可直接下单现有商品（01-02）
 - [Phase 01]: [Phase 01] ThinkPHP url_route_must 下未知路由渲染 500 而非 404——诊断路由问题时须用对照探针区分『路由不存在』与『控制器异常』（01-02）
+- [Phase 02]: [Phase 02] 前端构建守门断言用整行锚定正则（^值[[:space:]]*$）：容忍 CRLF/行尾空白但拒绝篡改值；.env.production 权限保护文件由用户按手册写入，脚本只守不改（02-02） — T-02-10 落地形态：错误 API 地址在构建期被拒绝打包，比子串匹配严格；权限适配决策的执行结论
+- [Phase 02]: [Phase 02] 发布脚本零凭证形态：ossutil64 走默认 ~/.ossutilconfig（v1 无 profile 参数）、aliyun 走 --profile everything；参数形态字面量不进注释防验收 grep 误报（02-02） — D-15/D-16 红线执行结论；02-01 --delete 注释同类问题的模式化预防
 
 ### Pending Todos
 
@@ -103,6 +106,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-19T18:35:03.288Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-09-19T18:48:31.237Z
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
