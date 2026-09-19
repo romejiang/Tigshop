@@ -22,7 +22,7 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 
-**Core value:** 不改一行源代码，用 Docker 把 Tigshop 在本地（可开发调试、前后端热更新）和服务器（容器化隔离、可正常使用）都跑起来。
+**Core value:** 用 Docker 把 Tigshop 在本地（可开发调试、前后端热更新）和服务器（容器化隔离、可正常使用）都跑起来；源码保持最小改动，确保上游可同步。
 **Current focus:** Phase 02 — 服务器 Docker 化部署
 
 ## Current Position
@@ -68,7 +68,8 @@ Progress: [█████░░░░░] 50%
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
-- [Scope reset 2026-09-19]: 用户否决初版 7 阶段路线图。最高约束为**不修改任何 Tigshop 源代码**（保持与上游同步能力）；原规划中的安全加固代码修改、仓库卫生（vendor/ 出 git、依赖钉版）全部废弃
+- [约束澄清 2026-09-19]: 用户更正"源码冻结"表述——**不是不能改源码**。小的配置/修复性改动允许，仅禁止大改到与上游面目全非；判断标准=是否影响 merge 上游更新。节奏不变：先部署先用，发现问题再改
+- [Scope reset 2026-09-19]: 用户否决初版 7 阶段路线图。核心诉求为保持与上游同步能力（非绝对不改代码）；原规划中的安全加固重构、仓库卫生（vendor/ 出 git、依赖钉版）废弃
 - [Scope reset 2026-09-19]: 一切用 Docker — 本地 Mac 开发与服务器部署全容器化（含 MySQL/Redis，服务器还运行其他程序，必须隔离）
 - [Scope reset 2026-09-19]: v1 只做两件事：本地 Docker 开发环境（Phase 1）+ 服务器 Docker 化部署（Phase 2）；微信支付/小程序/备份监控等推迟到 v2
 - [Deployment]: 部署层允许不改源码的最小防护：`APP_DEBUG=false`、安装向导锁定、Nginx 屏蔽 install 路径（DEPLOY-06）
@@ -89,7 +90,7 @@ None yet.
 - [Phase 1 已解决] ~~核实安装向导 PHP 扩展硬性清单与前端 Node 版本~~ → 安装向导 17 项环境检测全绿，Admin Vite :5173 / Uniapp H5 :3000 / mp-weixin 全部走通（2026-09-19）
 - [Phase 2] 微信支付配置属 v2，本里程碑不涉及；部署架构需不阻碍后续支付回调公网可达
 - [Phase 2 承接] Phase 1 延期项 D-02（pecl redis 锁版）、D-03（nginx API 正则锚定）、IN-01..03（弱默认口令/docroot PHP 执行/Redis 无认证——仅生产暴露成立）在生产部署层处理，均不触碰源码
-- [持续] 代码级隐患（JWT 硬编码、CORS `*`、默认凭据）按源码冻结约束不修复，已记录在 `.planning/codebase/CONCERNS.md` 备查
+- [持续] 代码级隐患（JWT 硬编码、CORS `*`、默认凭据）按"先用后改"策略暂缓，已记录在 `.planning/codebase/CONCERNS.md` 备查——约束已澄清为最小改动而非冻结，需要时可直接小改
 
 ## Deferred Items
 
