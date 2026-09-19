@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# FastShop 服务器起栈（Phase 2 新增资产）
+# 依据：.planning/phases/02-docker/02-RESEARCH.md Pattern 1 + Pitfall P-01 + 02-CONTEXT.md D-04/D-19
+# 执行位置：【服务器】；幂等：重跑 = 重建无变化镜像层 + 重启容器 + 目录权限重申，无数据破坏
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/preflight.sh
+source "${SCRIPT_DIR}/../lib/preflight.sh"
+
+DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
+cd "$DEPLOY_ROOT"
+
+# --- 必需变量（引导：创建 DEPLOY_ROOT 内不入 git 的 .env.deploy，以 set -a; source .env.deploy; set +a 注入，手册「起栈」章节给模板） ---
+require_var DB_ROOT_PASSWORD "见手册「起栈」章节 .env.deploy 模板"
+require_var DB_PASSWORD "见手册「起栈」章节 .env.deploy 模板"
+require_var REDIS_PASSWORD "见手册「起栈」章节 .env.deploy 模板"
+
+# --- 前置检查 ---
+[ -f docker-compose.prod.yml ] || { echo "[FAIL] ${DEPLOY_ROOT} 下无 docker-compose.prod.yml——先在本机执行 scripts/push-code.sh"; exit 1; }
+
+# P-01 防护：config 预检，检出本地开发 override 痕迹（宿主端口 3307/6380 或 dev ini 挂载）即拒绝起栈
+if $CF config 2>/dev/null | grep -Eq '3307|6380|zz-dev\.ini'; then
+  echo "[FAIL] 检出本地开发 override 痕迹（3307/6380 端口或 zz-dev.ini），override 混入，停止起栈" >&2
+  exit 1
+fi
+echo "[ OK ] override 未混入（P-01 预检通过，双 -f 钉死生效）"
+
+# --- 起栈（双 -f 钉死，关闭 override 自动发现） ---
+$CF up -d --build
+
+# --- 轮询 mysql healthy（最多 90 秒） ---
+echo "等待 mysql healthy（最多 90 秒）..."
+mysql_ok=""
+for _ in $(seq 1 30); do
+  cid=$($CF ps -q mysql 2>/dev/null || true)
+  status=$(docker inspect --format '{{.State.Health.Status}}' "$cid" 2>/dev/null || echo "missing")
+  if [ "$status" = "healthy" ]; then mysql_ok=1; break; fi
+  sleep 3
+done
+[ -n "$mysql_ok" ] || { echo "[FAIL] mysql 90 秒内未 healthy——执行 \$CF logs mysql 排查"; exit 1; }
+echo "[ OK ] mysql healthy"
+
+# --- 五容器状态 ---
+$CF ps
+
+# --- 运行目录与权限准备 ---
+# Linux bind mount 无 macOS Docker Desktop 的所有权虚拟化：php-fpm 以容器 www-data（uid/gid 33，本机容器实测）
+# 身份写 runtime 日志缓存与 storage 上传文件，首跑前必须把两目录属主交给 33:33；
+# 两目录已被 push-code.sh 排除清单覆盖，chown 不影响后续代码同步。
+mkdir -p php/runtime php/public/storage
+sudo chown -R 33:33 php/runtime php/public/storage
+echo "[ OK ] php/runtime 与 php/public/storage 已属 www-data(33:33)"
+
+echo ""
+echo "起栈完成。提示：queue 容器在 20-install.sh 完成前可能 crash-loop，属预期（Phase 1 已实证安装后自愈）。"
+echo "请继续执行 scripts/server/20-install.sh"
