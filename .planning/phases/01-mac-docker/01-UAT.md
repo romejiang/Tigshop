@@ -1,18 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 01-mac-docker
 source: [01-VERIFICATION.md]
 started: 2026-09-19T18:25:00+08:00
-updated: 2026-09-19T18:25:00+08:00
+updated: 2026-09-19T19:05:00+08:00
 ---
 
 ## Current Test
 
-number: 1
-name: Admin 浏览器登录 + HMR 确认（DEV-03）
-expected: |
-  登录页样式正常（Element Plus 加载）；登录成功进入后台首页；保存后浏览器无刷新热更新
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -22,7 +18,7 @@ expected: |
   浏览器打开 http://localhost:5173/，用 admin / admin123456 登录后台；
   编辑 view/Tigshop-Admin/src/views/ 下任一页面可见文案并保存，观察浏览器无刷新热更新后改回。
   登录页样式正常；登录成功进入后台首页；保存后浏览器无刷新热更新。
-result: [pending]
+result: pass
 
 ### 2. Uniapp H5 热更新 + 微信开发者工具预览（DEV-04）
 
@@ -32,7 +28,7 @@ expected: |
   ② 微信开发者工具导入 view/Tigshop-Uniapp/dist/dev/mp-weixin（appid 选「测试号」，
   项目设置勾选「不校验合法域名」）。
   H5 渲染正常、热更新生效；微信开发者工具首页渲染且真实请求 localhost:8080/api 成功。
-result: [pending]
+result: pass
 
 ### 3. 注册 → 浏览 → 下单 → 后台管理 UAT 闭环（DEV-05 走通部分）
 
@@ -44,14 +40,14 @@ expected: |
   ③ 浏览商品详情 → 加入购物车 → 提交订单；
   ④ 后台订单管理确认订单可见且金额/商品正确。
   注册成功、订单提交成功（支付通道属 v2，生成待支付订单即达成）、后台可见该订单。
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 3
-passed: 0
+passed: 3
 issues: 0
-pending: 3
+pending: 0
 skipped: 0
 blocked: 0
 
