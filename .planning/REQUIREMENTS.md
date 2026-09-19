@@ -9,11 +9,11 @@ v1 = 本地开发环境 + 服务器部署。全部为环境/配置类工作，**
 
 ### 本地开发环境 (DEV)
 
-- [ ] **DEV-01**: Mac 本地用 docker-compose 一键启动完整环境（Nginx + PHP-FPM + MySQL + Redis 容器），版本满足 Tigshop 安装要求（PHP ≥ 8.0，建议 8.3；MySQL 8.0；Redis 7）
-- [ ] **DEV-02**: PHP 源码以 volume 挂载进容器，本地修改 PHP 文件后刷新页面即生效（无需重建镜像）
+- [x] **DEV-01**: Mac 本地用 docker-compose 一键启动完整环境（Nginx + PHP-FPM + MySQL + Redis 容器），版本满足 Tigshop 安装要求（PHP ≥ 8.0，建议 8.3；MySQL 8.0；Redis 7）
+- [x] **DEV-02**: PHP 源码以 volume 挂载进容器，本地修改 PHP 文件后刷新页面即生效（无需重建镜像）
 - [ ] **DEV-03**: Admin 前端开发模式运行（Vite dev server），修改 Vue/TS 文件浏览器热更新（HMR）
 - [ ] **DEV-04**: Uniapp 前端开发模式运行，H5 实时编译热更新；小程序可通过微信开发者工具实时预览
-- [ ] **DEV-05**: 本地环境通过安装向导完成初始化，注册 → 浏览 → 下单 → 后台管理全流程可走通
+- [x] **DEV-05**: 本地环境通过安装向导完成初始化，注册 → 浏览 → 下单 → 后台管理全流程可走通
 
 ### 服务器部署 (DEPLOY)
 
@@ -52,11 +52,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DEV-01 | Phase 1 | Pending |
-| DEV-02 | Phase 1 | Pending |
+| DEV-01 | Phase 1 | Complete |
+| DEV-02 | Phase 1 | Complete |
 | DEV-03 | Phase 1 | Pending |
 | DEV-04 | Phase 1 | Pending |
-| DEV-05 | Phase 1 | Pending |
+| DEV-05 | Phase 1 | Complete |
 | DEPLOY-01 | Phase 2 | Pending |
 | DEPLOY-02 | Phase 2 | Pending |
 | DEPLOY-03 | Phase 2 | Pending |
@@ -65,6 +65,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEPLOY-06 | Phase 2 | Pending |
 
 **Coverage:**
+
 - v1 requirements: 11 total
 - Mapped to phases: 11
 - Unmapped: 0
