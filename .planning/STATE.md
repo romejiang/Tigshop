@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: 本地 Mac Docker 开发环境
-status: executing
-stopped_at: Completed 01-01-PLAN.md（Docker 后端全栈 + 安装向导初始化）
-last_updated: "2026-09-19T01:20:39.464Z"
+status: verifying
+stopped_at: Completed 01-02-PLAN.md（前端 dev 环境 + DEV-05 收口，Phase 01 全部计划完成，3 项人工 UAT 待确认）
+last_updated: "2026-09-19T10:01:17.752Z"
 last_activity: 2026-09-19
 last_activity_desc: Phase 01 execution started
-state_head: 8655a54fb1c5ea5bb8ed36eed99882700e1d24e0
+state_head: 14d98d454fe35e1d5d43a299059a7405a7d7efb0
 progress:
   total_phases: 2
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-09-19, scope reset)
 
 Phase: 01 (本地 Mac Docker 开发环境) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-09-19 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 13min | 2 tasks | 8 files |
+| Phase 01 P02 | 28min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,9 @@ Recent decisions affecting current work:
 - [Phase 01]: queue 容器接受 .env 生成前 crash-loop、安装后自愈，不加 profiles（01-01 实测首次轮询即 running）
 - [Phase 01]: config.json 设 git.allow_default_branch_commits=true：branching_strategy=none 下 sequential 执行直接在 master 提交的 sanctioned 豁免（01-01）
 - [Phase 01]: 本仓库 .example.env 的 REDIS 段为无空格格式，向导自身第 521 行修正成功——上游 REDIS HOST bug 在本版本不显现，上游同步后需重评估（01-01）
+- [Phase 01]: [Phase 01] Admin .env.development 的 VITE_BASE_DIR 必须留空（同时驱动 vite base 与 vue-router history base）；Uniapp VITE_API_URL 必须显式非空（H5 缺省打 3000 自身、小程序打空串）（01-02）
+- [Phase 01]: [Phase 01] pure.sql 实测自带分类树与 4 个已上架演示商品——研究 Pitfall #3『pure 无商品』结论修正，UAT 可直接下单现有商品（01-02）
+- [Phase 01]: [Phase 01] ThinkPHP url_route_must 下未知路由渲染 500 而非 404——诊断路由问题时须用对照探针区分『路由不存在』与『控制器异常』（01-02）
 
 ### Pending Todos
 
@@ -96,6 +100,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-19T01:20:39.452Z
-Stopped at: Completed 01-01-PLAN.md（Docker 后端全栈 + 安装向导初始化）
+Last session: 2026-09-19T10:01:17.739Z
+Stopped at: Completed 01-02-PLAN.md（前端 dev 环境 + DEV-05 收口，Phase 01 全部计划完成，3 项人工 UAT 待确认）
 Resume file: None
