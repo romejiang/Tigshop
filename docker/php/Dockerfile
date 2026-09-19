@@ -8,7 +8,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libzip-dev libonig-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) bcmath gd mysqli pdo_mysql zip \
-    && pecl install redis \
+    # D-02 锁版：升级时改此处版本号并重建镜像（版本依据 = 02-RESEARCH.md Standard Stack 本机运行镜像实测 6.3.0）
+    && pecl install redis-6.3.0 \
     && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 
