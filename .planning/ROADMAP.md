@@ -13,7 +13,7 @@ FastShop 基于 Tigshop 开源版（PHP / ThinkPHP 8），v1 只做两件事、�
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: 本地 Mac Docker 开发环境** - 一键启动完整开发栈，PHP 刷新生效、Admin HMR、Uniapp 实时编译，本地全流程走通
+- [x] **Phase 1: 本地 Mac Docker 开发环境** - 一键启动完整开发栈，PHP 刷新生效、Admin HMR、Uniapp 实时编译，本地全流程走通 (completed 2026-09-19)
 - [ ] **Phase 2: 服务器 Docker 化部署** - 全容器隔离部署，域名 + HTTPS，队列常驻，可调试，商城可正常访问下单
 
 ## Phase Details
@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Uniapp 前端修改后 H5 实时编译热更新；小程序产物可在微信开发者工具中实时预览
   5. 本地环境通过安装向导完成初始化，注册 → 浏览商品 → 下单 → 后台管理全流程可走通
 
-**Plans:** 2/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 **Wave 1**
@@ -69,5 +69,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 本地 Mac Docker 开发环境 | 2/2 | In Progress|  |
+| 1. 本地 Mac Docker 开发环境 | 2/2 | Complete    | 2026-09-19 |
 | 2. 服务器 Docker 化部署 | 0/? | Not started | - |

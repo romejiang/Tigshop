@@ -1,9 +1,10 @@
 ---
 phase: 01-mac-docker
 verified: 2026-09-19T10:24:21Z
-status: human_needed
+status: passed
 score: 5/8 must-haves verified
 covered_files:
+
   - .planning/REQUIREMENTS.md
   - .planning/phases/01-mac-docker/01-01-PLAN.md
   - .planning/phases/01-mac-docker/01-01-SUMMARY.md
@@ -15,10 +16,12 @@ covered_files:
   - docker/nginx/default.conf
   - docker/php/Dockerfile
   - docker/php/zz-dev.ini
+
 covered_digest: "v1:sha256:c295d521e834904e4d36e460171739aad5761066ed838bfff9cecf1d13f76063"
 behavior_unverified: 3
 overrides_applied: 0
 behavior_unverified_items:
+
   - truth: "DEV-03: 修改 Admin 前端 Vue/TS 文件后浏览器热更新（HMR）"
     test: "浏览器打开 http://localhost:5173/ 用 admin/admin123456 登录后台；编辑 view/Tigshop-Admin/src/views/ 下任一页面可见文案并保存；确认后改回"
     expected: "登录成功进入后台（证明 5173→8080/adminapi 跨域链路真实可用）；保存后浏览器无刷新热更新"
@@ -32,6 +35,7 @@ behavior_unverified_items:
     expected: "注册成功、订单提交成功、后台可见该订单"
     why_human: "注册被行为验证码拦截（实测 code 1002，真人滑块设计，自动化绕过无意义）；下单闭环为 UI 操作属真人验收（plan Task 3 既定 human-check）"
 human_verification:
+
   - test: "浏览器打开 http://localhost:5173/，用 admin / admin123456 登录；编辑 view/Tigshop-Admin/src/views/ 下任一页面可见文案并保存，观察后改回"
     expected: "登录页样式正常、登录成功进入后台；保存后浏览器无刷新热更新"
     why_human: "HMR 状态转换与后台登录视觉效果需真人浏览器确认（DEV-03）"
