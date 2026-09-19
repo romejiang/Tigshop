@@ -17,12 +17,12 @@ v1 = 本地开发环境 + 服务器部署。全部为环境/配置类工作，**
 
 ### 服务器部署 (DEPLOY)
 
-- [ ] **DEPLOY-01**: 服务器上全部组件容器化运行（Nginx / PHP / MySQL / Redis / 队列 worker），与服务器上其他程序完全隔离
+- [x] **DEPLOY-01**: 服务器上全部组件容器化运行（Nginx / PHP / MySQL / Redis / 队列 worker），与服务器上其他程序完全隔离
 - [ ] **DEPLOY-02**: 已备案域名绑定，HTTPS 证书生效
-- [ ] **DEPLOY-03**: 队列 worker 容器常驻运行，超时订单/通知任务正常消费
+- [x] **DEPLOY-03**: 队列 worker 容器常驻运行，超时订单/通知任务正常消费
 - [ ] **DEPLOY-04**: 可调试：容器日志、shell、数据库均可访问，问题可定位
 - [ ] **DEPLOY-05**: 商城可正常访问：H5、管理后台均可用，注册 → 下单流程走通（支付可后续配置；PC 端不上——2026-09-19 Phase 2 讨论决策：前端静态站全部走 OSS+CDN，PC 预构建产物弃用）
-- [ ] **DEPLOY-06**: 部署层最小防护（不改源码，仅环境配置）：`APP_DEBUG=false`、安装向导锁定、Nginx 层屏蔽 install 路径
+- [x] **DEPLOY-06**: 部署层最小防护（不改源码，仅环境配置）：`APP_DEBUG=false`、安装向导锁定、Nginx 层屏蔽 install 路径
 
 ## v2 Requirements
 
@@ -57,12 +57,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DEV-03 | Phase 1 | Complete |
 | DEV-04 | Phase 1 | Complete |
 | DEV-05 | Phase 1 | Complete |
-| DEPLOY-01 | Phase 2 | Pending |
+| DEPLOY-01 | Phase 2 | Complete |
 | DEPLOY-02 | Phase 2 | Pending |
-| DEPLOY-03 | Phase 2 | Pending |
+| DEPLOY-03 | Phase 2 | Complete |
 | DEPLOY-04 | Phase 2 | Pending |
 | DEPLOY-05 | Phase 2 | Pending |
-| DEPLOY-06 | Phase 2 | Pending |
+| DEPLOY-06 | Phase 2 | Complete |
 
 **Coverage:**
 
