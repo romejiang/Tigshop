@@ -736,15 +736,15 @@ $CF restart php queue                   # rsync 更新代码后重启（opcache 
 
 ## Open Questions
 
-1. **CDN 证书策略：免费 3 个月手工续 vs 付费证书托管自动续 vs acme.sh 自动化？**
+1. **CDN 证书策略：免费 3 个月手工续 vs 付费证书托管自动续 vs acme.sh 自动化？** — **RESOLVED（2026-09-19，plan-checker iteration 1）**：采用免费证书先上线，依据 CONTEXT D-06（前端 HTTPS 由阿里云 CDN 层负责）；季度手工续期步骤由 02-03 手册证书章节承载（P-05），未来可无缝切换付费托管/acme.sh 无需返工。
    - What we know: 免费证书 3 个月有效期、年 20 张配额、不支持托管续签；CDN 自动续签 2023 年已停 [CITED: help.aliyun.com 两份公告]；2 域名年耗 8 张在配额内
    - What's unclear: 用户对季度性手工操作的容忍度
    - Recommendation: 本阶段用免费证书先上线（不阻塞），手册写明续期步骤；O1 答案可在上线后随时切换，无需返工
-2. **宿主机 Caddy 的管理方式**（配置文件路径、reload 命令、是否 systemd 托管）
+2. **宿主机 Caddy 的管理方式**（配置文件路径、reload 命令、是否 systemd 托管） — **RESOLVED（2026-09-19，plan-checker iteration 1）**：由 scripts/server/00-preflight.sh 的双分支探测承载（`systemctl status caddy` / `ps -o args= -C caddy` 提取 --config 参数），02-03 手册 Caddy 章节按探测结果给两种 reload 写法，用户执行时现场确认。
    - What we know: Caddy 在跑且托管其他站点（D-02，CONTEXT 记录 pid）
    - What's unclear: Caddyfile 位置（/etc/caddy/Caddyfile 或其他）
    - Recommendation: preflight 脚本探测（`systemctl status caddy`、`ps -o args= -C caddy` 提取 --config 参数），手册给分支说明
-3. **OSS bucket ACL 与 CDN 回源鉴权现状**
+3. **OSS bucket ACL 与 CDN 回源鉴权现状** — **RESOLVED（2026-09-19，plan-checker iteration 1）**：由 02-03 手册「一次性控制台准备」章节承载——bucket ACL 公共读或开启 CDN 回源鉴权二选一核对，属 D-00 模式下的一次性控制台操作，回源 404/403 时按手册故障排查附录检查回源 Host。
    - What we know: bucket 已存在（`h5-shop-yang`/`admin-shop-yang`）
    - What's unclear: 公共读还是私有；CDN 域名已建还是待建
    - Recommendation: 手册第一步控制台核对；私有则开"OSS 回源鉴权"或改公共读（静态站标准做法）
