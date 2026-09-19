@@ -547,22 +547,25 @@ WRITABLE
 
 **若本表清空条件以外的确认需求：** A2 会在执行期向导 step3 自动得到验证（连接失败会立即报错），无需用户提前确认。
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Admin dev 下 `VITE_IS_MERCHANT=1 / VITE_IS_PRO=1` 是否该照抄生产值？**
    - What we know: `.env.production` 里两者为 1；开源版无对应后端路由，菜单可能显示但点了无效
    - What's unclear: 官方文档未说明开源版开发态应填什么
    - Recommendation: 照抄（与官方"复制重命名"流程一致）；若后台出现无效菜单，改 0 重试 — 执行期观察项
+   - **RESOLVED:** 照抄生产值 — 01-02-PLAN Task 1 已采纳：VITE_IS_MERCHANT=1 / VITE_IS_PRO=1 逐字复制自 .env.production；若后台出现无效菜单属上游旗标语义，不影响 DEV-03 验收，执行期观察即可。
 
 2. **queue 容器在 .env 生成前的 crash-loop 是否可接受？**
    - What we know: 无 .env 时 ThinkPHP 用默认 127.0.0.1 redis 连接失败 → 进程退出 → restart 策略拉起
    - What's unclear: 失败退出的具体时机（连不上 redis 是否立即 fatal）
    - Recommendation: 可接受（日志安静后自然恢复）；或 planner 给 queue 加 profile，安装完成后 `docker compose --profile worker up -d` 启用
+   - **RESOLVED:** 接受 crash-loop，不加 profile — 01-01-PLAN Task 1 已采纳：queue 容器 restart: unless-stopped，.env 生成前 crash-loop 属预期、安装后自愈；01-01 Task 2 以 queue 进入 running 为验收项。
 
 3. **H5 dev 与生产 `/mobile` base 的一致性**
    - What we know: manifest h5 router base = `/mobile`；生产 H5 产物由 nginx `/mobile` location 服务
    - What's unclear: dev server 下页面内跳转/资源是否完全等价
    - Recommendation: DEV-04 验收以"页面可打开、接口走通"为准；base 差异属 uni 官方行为，不需对齐
+   - **RESOLVED:** 无需对齐 — 01-02-PLAN Task 2 已采纳：H5 dev 实际访问 URL 以 `npm run dev:h5` CLI 打印为准（可能为 http://localhost:3000/mobile/）；页面可打开、接口走通即达成 DEV-04。
 
 ## Environment Availability
 
