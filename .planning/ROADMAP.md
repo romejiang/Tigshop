@@ -47,19 +47,20 @@ Plans:
 
 ### Phase 2: 服务器 Docker 化部署
 
-**Goal**: 商城在云服务器上以全容器方式隔离运行，域名 + HTTPS 可访问，可调试，注册下单流程走通
+**Goal**: 后端（API+DB+Redis+队列）在云服务器全容器隔离运行，api 子域 HTTPS 可达；Admin/H5 前端静态站部署到阿里云 OSS+CDN；注册下单流程走通（2026-09-19 讨论定稿：前后端分离部署，PC 端不上）
 **Mode:** mvp
 **Depends on**: Phase 1
 **Requirements**: DEPLOY-01, DEPLOY-02, DEPLOY-03, DEPLOY-04, DEPLOY-05, DEPLOY-06
 **Success Criteria** (what must be TRUE):
 
-  1. Nginx / PHP / MySQL / Redis / 队列 worker 全部以容器运行，端口、网络、数据卷与服务器上其他程序完全隔离
-  2. 浏览器通过 `https://已备案域名` 打开商城，证书有效，HTTP 全站 301 跳转 HTTPS
+  1. Nginx / PHP / MySQL / Redis / 队列 worker 全部以容器运行，端口、网络、数据卷与服务器上其他程序完全隔离（Caddy 仍占 80/443，fastshop nginx 仅绑 127.0.0.1:8080）
+  2. `https://api.shop.everythingisnumber.cn` 经 Caddy 反代可达，证书有效（Caddy 自动签发）；`h5.`/`admin.` 子域经阿里云 CDN + HTTPS 分发
   3. 队列 worker 容器常驻运行，超时未支付订单被自动取消（可观察订单状态流转）
   4. 可查看容器日志、进入容器 shell、连接数据库，线上问题可定位
-  5. PC 端、H5、管理后台均可正常访问，注册 → 浏览 → 下单流程走通；`APP_DEBUG=false`、安装向导已锁定、Nginx 层屏蔽 install 路径（访问返回 404/403）
+  5. H5、管理后台均可正常访问，注册 → 浏览 → 下单流程走通；`APP_DEBUG=false`、安装向导已锁定、Nginx 层屏蔽 install 路径（访问返回 404/403）
 
 **Plans**: TBD
+**Context**: `.planning/phases/02-docker/02-CONTEXT.md`（2026-09-19 discuss-phase 产出，含域名/OSS bucket/CDN 全部决策）
 **Research flag**: 微信支付对接为 v2（PAY-01），本阶段不涉及；仅需保证部署架构不阻碍后续支付回调公网可达
 
 ## Progress
