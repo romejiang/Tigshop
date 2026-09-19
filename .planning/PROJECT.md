@@ -28,15 +28,20 @@ Tigshop 开源版开箱即用的能力（2026-09-19 代码库映射确认）：
 - ✓ 安装向导 — 现有 `php/public/install/`
 - ✓ `vendor/` 已随仓库提交 — Docker 构建无需 composer install，直接复制即可
 
+Phase 1 实测验证（2026-09-19，本地 Mac Docker 环境走通）：
+
+- ✓ 本地 Mac Docker 一键启动完整开发环境（Nginx + PHP-FPM + MySQL 8.0 + Redis 7 + 队列五容器，`docker compose up`） — Phase 1（DEV-01）
+- ✓ PHP 源码 volume 挂载，本地修改 PHP 刷新即生效（`opcache.revalidate_freq=0`） — Phase 1（DEV-02）
+- ✓ Admin 前端 Vite 热更新（:5173）、Uniapp 前端实时编译（H5 :3000 + 微信开发者工具 mp-weixin） — Phase 1（DEV-03, DEV-04）
+- ✓ 本地全流程走通（安装向导 → 注册 → 浏览商品 → 下单 → 后台管理） — Phase 1（DEV-05，UAT 3/3 通过）
+
 ### Active
 
-v1 目标：本地可开发，线上可运行。
+v1 目标：本地可开发（✓ 已达成），线上可运行。
 
-- [ ] 本地 Mac Docker 一键启动完整开发环境（Nginx + PHP + MySQL + Redis 容器）
-- [ ] PHP 源码 volume 挂载，本地修改 PHP 刷新即生效
-- [ ] Admin 前端 Vite 热更新、Uniapp 前端实时编译
-- [ ] 本地全流程可走通（安装向导 → 注册 → 下单 → 后台管理）
-- [ ] 服务器全容器化部署（与服务器上其他程序隔离），域名 + HTTPS，可调试
+- [ ] 服务器全容器化部署（与服务器上其他程序隔离），域名 + HTTPS，可调试 — Phase 2
+- [ ] 队列 worker 常驻，超时未支付订单自动取消（可观察状态流转） — Phase 2（DEPLOY-04）
+- [ ] `APP_DEBUG=false`、安装向导锁定、Nginx 屏蔽 install 路径 — Phase 2（DEPLOY-06，同时承接 Phase 1 延期项 D-02 pecl redis 锁版 / D-03 nginx 正则锚定 / IN-01..03 生产加固）
 
 ### Out of Scope
 
@@ -66,9 +71,11 @@ v1 目标：本地可开发，线上可运行。
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | 选用 Tigshop PHP 版做底座 | 100% 开源、功能完整、避免从零开发 | — Pending |
-| 不修改源代码，原样部署 | 保持与上游同步能力；使用中发现问题再针对性调整 | — Pending |
-| 本地开发环境全 Docker 化 | 环境一致、可复制、不污染 Mac 本机 | — Pending |
-| 服务器全 Docker 化部署 | 服务器运行其他程序，必须隔离；便于迁移重建 | — Pending |
+| 不修改源代码，原样部署 | 保持与上游同步能力；使用中发现问题再针对性调整 | ✓ Phase 1 达成——全程零源码改动（freeze 经 baseline-diff 验证，tracked 改动仅 2 个预先存在的 vendor 文件） |
+| 本地开发环境全 Docker 化 | 环境一致、可复制、不污染 Mac 本机 | ✓ Phase 1 达成 2026-09-19——五容器一键启动，PHP 刷新/Admin HMR/Uniapp 实时编译全通 |
+| compose base/override 分层 | base 环境无关供 Phase 2 复用；override 承载本地 bind mount 与端口（MySQL/Redis 绑 127.0.0.1，nginx 8080 全网卡供真机调试） | ✓ Phase 1 达成——base 可直接被 Phase 2 生产编排复用 |
+| 官方 php:8.3-fpm 镜像内含 mbstring/curl/opcache | 代码评审曾误判需另行安装，经运行中容器 `php -m` 实测证伪——对容器环境的静态推断须以运行态为准 | ✓ 已证伪并记录于 01-REVIEW.md |
+| 服务器全 Docker 化部署 | 服务器运行其他程序，必须隔离；便于迁移重建 | — Pending（Phase 2） |
 | 放弃初版 7 阶段规划（含安全加固/仓库卫生） | 与"不改源码"约束冲突，复杂度超出当前需要 | ✓ 已废弃 2026-09-19 |
 
 ## Evolution
@@ -89,4 +96,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-09-19 after scope reset（用户明确：不改源码、全 Docker、只做本地开发环境+服务器部署）*
+*Last updated: 2026-09-19 after Phase 1（本地 Mac Docker 开发环境走通，UAT 3/3 通过，12/12 威胁闭环；4 项 Active 需求转入 Validated）*

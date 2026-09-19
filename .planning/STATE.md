@@ -20,10 +20,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-19, scope reset)
+See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 
 **Core value:** 不改一行源代码，用 Docker 把 Tigshop 在本地（可开发调试、前后端热更新）和服务器（容器化隔离、可正常使用）都跑起来。
-**Current focus:** Phase 01 — 本地 Mac Docker 开发环境
+**Current focus:** Phase 02 — 服务器 Docker 化部署
 
 ## Current Position
 
@@ -86,8 +86,9 @@ None yet.
 
 ### Blockers/Concerns
 
-- [Phase 1] 需对照离线文档镜像 `docs/www.tigshop.com/course/tigshopkf/` 核实安装向导的 PHP 扩展硬性清单与前端 dev server 的 Node 版本
+- [Phase 1 已解决] ~~核实安装向导 PHP 扩展硬性清单与前端 Node 版本~~ → 安装向导 17 项环境检测全绿，Admin Vite :5173 / Uniapp H5 :3000 / mp-weixin 全部走通（2026-09-19）
 - [Phase 2] 微信支付配置属 v2，本里程碑不涉及；部署架构需不阻碍后续支付回调公网可达
+- [Phase 2 承接] Phase 1 延期项 D-02（pecl redis 锁版）、D-03（nginx API 正则锚定）、IN-01..03（弱默认口令/docroot PHP 执行/Redis 无认证——仅生产暴露成立）在生产部署层处理，均不触碰源码
 - [持续] 代码级隐患（JWT 硬编码、CORS `*`、默认凭据）按源码冻结约束不修复，已记录在 `.planning/codebase/CONCERNS.md` 备查
 
 ## Deferred Items
@@ -100,6 +101,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-09-19T10:01:17.739Z
-Stopped at: Phase 01 complete, ready to plan Phase 2
+Last session: 2026-09-19T11:35:00.000Z
+Stopped at: Phase 01 complete, transitioned to Phase 2 — ready to plan 服务器 Docker 化部署
 Resume file: None
