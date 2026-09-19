@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# FastShop CDN 缓存刷新（Phase 2 新增资产）
+# 依据：.planning/phases/02-docker/02-RESEARCH.md Code Example C-5 末段 + 02-CONTEXT.md D-06/D-16
+# 执行位置：【本机 Mac】；幂等：重复刷新仅产生新任务，无副作用；回滚：无需回滚（刷新为缓存失效动作）
+set -euo pipefail
+
+# 提醒（P-09）：两个 bucket 的静态网站托管四项配置属控制台一次性操作——默认首页 index.html、
+# 默认 404 页 index.html、错误文档响应码 200、子目录首页不开通；未配置前 SPA 深链刷新会 404。
+# 逐条步骤见 scripts/README.md OSS 章节（02-03 手册）。
+#
+# D-16 红线：凭证走 aliyun CLI 的 profile everything（region cn-beijing），命令行零密钥。
+
+# --- 前置检查：aliyun CLI 可用且 profile everything 已配置 ---
+command -v aliyun >/dev/null 2>&1 \
+  || { echo "[FAIL] 缺少 aliyun CLI——请按 scripts/README.md 前端发布章节安装并配置" >&2; exit 1; }
+aliyun configure list 2>/dev/null | grep -q 'everything' \
+  || { echo "[FAIL] aliyun CLI 未配置 profile everything——请先执行 aliyun configure --profile everything（见 scripts/README.md 前端发布章节）" >&2; exit 1; }
+echo "[OK] 前置检查通过：aliyun CLI / profile everything 齐备（D-16）"
+
+# --- 主逻辑：两个加速域名各做一次目录级刷新，返回的 RefreshTaskId 原样打印供控制台核对 ---
+echo "--- 刷新 https://admin.shop.everythingisnumber.cn/ （目录级，D-09） ---"
+aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
+  --ObjectPath 'https://admin.shop.everythingisnumber.cn/' --ObjectType Directory
+
+echo "--- 刷新 https://h5.shop.everythingisnumber.cn/ （目录级，D-08） ---"
+aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
+  --ObjectPath 'https://h5.shop.everythingisnumber.cn/' --ObjectType Directory
+
+echo ""
+echo "已提交 2 个目录级刷新任务（上方 RefreshTaskId 可在阿里云 CDN 控制台核对）。"
+echo "目录刷新通常数分钟内生效——可用无痕窗口访问两个加速域名，或 curl 带随机参数（如 ?v=12345）验证缓存已更新。"
