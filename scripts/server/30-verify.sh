@@ -35,11 +35,14 @@ else
 fi
 
 # ③ 安装向导重访守卫（install.lock 生效，T-10 形态）
+# 注：向导 returnJson 经 json_encode 默认把中文转义为 \uXXXX——「已安装」在响应体里是 已安装，
+# 直接 grep 中文字面量永不命中（UAT 实证）。改用 ASCII 判据：守卫路径是全代码唯一返回
+# "code":0 且 "errcode":-1 的分支（install/index.php:32-40），其余错误分支均为 code:1/errcode:1
 resp=$(curl -s --max-time 10 "$BASE/api/install/index?step=1" || true)
-if echo "$resp" | grep -q '已安装'; then
-  pass "安装向导重访返回已安装（install.lock 守卫生效）"
+if echo "$resp" | grep -q '"errcode":-1'; then
+  pass "安装向导重访返回已安装（install.lock 守卫生效，errcode:-1）"
 else
-  fail "安装向导重访未返回已安装——install.lock 守卫失效，检查 php/install.lock"
+  fail "安装向导重访未返回已安装——install.lock 守卫失效，检查 php/install.lock（原始响应：${resp}）"
 fi
 
 # ④ install 物理路径 404（prod.conf ^~ /install 生效，D-17）
