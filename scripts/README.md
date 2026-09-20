@@ -202,6 +202,7 @@ chmod 600 .env.deploy
 
 - 强口令生成建议：`openssl rand -base64 24`（三个口令与后台管理员密码各生成一个，互不相同；base64 字符集不含双引号/反斜线，可安全通过安装脚本守门）。
 - 七变量含义：`DB_ROOT_PASSWORD` / `DB_PASSWORD`（MySQL root 与 tigshop 应用账号）、`REDIS_PASSWORD`（Redis requirepass）、`HTTP_PORT`（nginx 回环端口，默认 8080）、`DEPLOY_ROOT`（部署目录）、`ADMIN_USER` / `ADMIN_PASS`（第 6 章安装向导的后台管理员初始账号）。**管理员密码写在这里而不是命令行内联——内联赋值会留在 shell 历史里。**
+- **MySQL 口令为「首初始化生效」（IN-07）：** `DB_ROOT_PASSWORD`/`DB_PASSWORD` 只在 MySQL 数据卷**首次创建**时定型；之后改 `.env.deploy` 不会改库口令（`10-up.sh` 重跑幂等、不重置数据）。改口令需进容器 `ALTER USER` 或全新重建（`down -v` 后重跑起栈+安装）。`REDIS_PASSWORD` 相反——requirepass 随容器重启即生效。
 
 **第二步：注入环境变量并起栈：**
 
@@ -394,6 +395,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 | compose 输出出现 3307/6380 或 zz-dev.ini | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入 | 立即 `$CF down`，此后一切命令用第 10 章的 `CF` 写法 |
 | 深链刷新返回 404 状态码（内容正常） | P-09：OSS 静态托管「错误文档响应码」未选 200 | 回第 1.1 节补配，再跑 `cdn-refresh.sh` |
 | 部署后 API 500，不确定路由还是代码 | ThinkPHP `url_route_must` 下未知路由也 500 | 用第 10 章对照探针法区分 |
+| 改了 `.env.deploy` 的 DB 口令但应用连不上库 | IN-07：MySQL 口令首初始化定型，改 env 不改库 | 进容器 `ALTER USER` 同步，或全新库 `down -v` 后重建（第 5 章说明） |
 
 ---
 
