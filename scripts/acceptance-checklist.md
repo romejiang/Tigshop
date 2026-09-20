@@ -22,6 +22,7 @@
   `curl -s -o /dev/null -D - -X OPTIONS -H 'Origin: https://h5.shop.everythingisnumber.cn' -H 'Access-Control-Request-Method: GET' https://api.shop.everythingisnumber.cn/api/common/config/base`
   预期：响应头精确回显 `Access-Control-Allow-Origin: https://h5.shop.everythingisnumber.cn`，且全文**仅一个** ACAO 头
 - [ ] 以 Admin 源发同一 OPTIONS 预检（Origin 换 `https://admin.shop.everythingisnumber.cn`），预期同上：精确回显对应源、仅一个 ACAO 头
+- [ ] **登录形态预检（覆盖自定义头）**：`curl -s -o /dev/null -D - -X OPTIONS -H 'Origin: https://admin.shop.everythingisnumber.cn' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type,x-client-type,x-csrf-token' https://api.shop.everythingisnumber.cn/adminapi/login/signin | grep -i access-control-allow-headers` —— 输出须包含 `X-CSRF-Token`（登录请求的自定义头；缺它浏览器会报「request header field not allowed」而登录失败）
 - [ ] 以非法源发 OPTIONS 预检：
   `curl -s -o /dev/null -D - -X OPTIONS -H 'Origin: https://nonexistent.example' -H 'Access-Control-Request-Method: GET' https://api.shop.everythingisnumber.cn/api/common/config/base`
   预期：响应**不含** `Access-Control-Allow-Origin` 头（白名单外源拒发）
