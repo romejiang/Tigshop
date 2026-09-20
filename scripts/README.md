@@ -46,6 +46,8 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 | `scripts/build-h5.sh`                   | 本机     | H5 生产构建（守门断言先行）                            |
 | `scripts/oss-upload.sh`                 | 本机     | aliyun oss 增量同步产物到两个 bucket                    |
 | `scripts/cdn-refresh.sh`                | 本机     | aliyun CLI 刷新两个 CDN 加速域名                       |
+| `scripts/deploy-admin.sh`               | 本机     | Admin 一键发布：构建 → OSS 上传 → CDN 刷新              |
+| `scripts/deploy-h5.sh`                  | 本机     | H5 一键发布：构建 → OSS 上传 → CDN 刷新                 |
 | `scripts/lib/preflight.sh`              | 被引用   | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行 |
 | `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 8 章要追加进服务器 Caddyfile 的内容                 |
 | `scripts/acceptance-checklist.md`       | 验收用   | 全部部署完成后逐条勾选的端到端清单                     |
@@ -334,7 +336,16 @@ VITE_API_URL=https://api.shop.everythingisnumber.cn
 VITE_API_PREFIX=/api/
 ```
 
-**第二步：依次执行四个脚本（顺序不可调换）：**
+**第二步：发布（二选一）：**
+
+方式 A —— 一键发布（推荐，一端一条命令，构建 → 上传 → 刷新全自动）：
+
+```bash
+./scripts/deploy-admin.sh    # Admin 全流程：构建 → 上传 oss://admin-shop-yang/ → 刷新 admin 域名
+./scripts/deploy-h5.sh       # H5 全流程：构建 → 上传 oss://h5-shop-yang/ → 刷新 h5 域名
+```
+
+方式 B —— 分步执行（需要对单个环节控制时；`oss-upload.sh`/`cdn-refresh.sh` 可加 `admin` 或 `h5` 参数只做一端）：
 
 ```bash
 ./scripts/build-admin.sh     # 守门断言 → npm ci → npm run build → 产物非空 + js 域名注入抽查
