@@ -26,7 +26,7 @@ findings:
   warning: 9
   info: 7
   total: 18
-status: issues_found
+status: fixed
 ---
 
 # Phase 2: Code Review Report
@@ -206,3 +206,30 @@ tables=$($CF exec -T mysql mysql -N -utigshop -p"$DB_PASSWORD" tigshop -e "SHOW 
 _Reviewed: 2026-09-20_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+---
+
+## 处置记录（2026-09-20，用户决策「全修（含 CR-01 重排）」后由编排器内联修复）
+
+| 条目 | 处置 | 修复提交 | 验证 |
+|------|------|----------|------|
+| CR-01 | **已修复（章节重排）**：手册顺序改为 DNS→preflight→push-code→up→install→verify→**Caddy（最后）**→前端；install.lock 生成前安装向导仅在回环可达 | `00c77d51` | README 章序断言：Caddy 第 8 章在安装 6/验证 7 之后 |
+| CR-02 | **已修复**：20-install.sh 收口断言先 `tr '\r' '\n'` 归一化（真实 .example.env 纯 CR 样本实测命中；空口令仍正确拒判） | `e622b360` | 本地 CR-only/CRLF/空口令三样本实测 |
+| WR-01 | **已修复**：口令含 `"`/`\` 守门拒跑（指引 base64 生成） | `e622b360` | 守门实测拦截 |
+| WR-02 | **已修复**：step3 JSON 改 600 权限临时文件 `-d@` 传递，用后即删，口令不进 argv | `e622b360` | JSON 合法性与 600 权限实测 |
+| WR-03 | **已修复**：ADMIN_USER/ADMIN_PASS 改入 .env.deploy（600），不再命令行内联 | `00c77d51` | 手册第 5/6 章 |
+| WR-04 | **已修复**：10-up/20-install/30-verify 均 `export DEPLOY_ROOT` 兜底 | `e622b360` | bash -n + 语义审查 |
+| WR-05 | **已修复**：mysql 表计数管道补 `\|\| true`，口令错误落入 FAIL 分支 | `e622b360` | bash -n |
+| WR-06 | **误报排除**：本机 fastshop-php 镜像实测 `Zend OPcache` 已加载（`extension_loaded("Zend OPcache")=yes`），与 01-REVIEW 裁决一致；Dockerfile 维持不装 | — | `docker run fastshop-php php -m` 实测 |
+| WR-07 | **已修复**：chown 收回改 `id -un`/`id -gn` | `e622b360` | bash -n |
+| WR-08 | **已修复**：30-verify 末行指引对齐新章序（Caddy 第 8 章） | `e622b360` | 与 README 章题逐字一致 |
+| WR-09 | **已修复**：收口补 `sudo chmod 600 php/.env` | `e622b360` | bash -n |
+| IN-01 | **已修复**：build-h5.sh 补 js 域名注入抽查（对称 build-admin） | `32577d17` | bash -n |
+| IN-02 | **复核不成立，保持现状**：非数字解析走 fail-closed 拒绝（`[ -z ] \|\| [ -lt ]` 任一为真即 FAIL），方向正确 | — | 逐路径推演 |
+| IN-03 | **已修复**：00-preflight 端口检查参数化 `${HTTP_PORT:-8080}` | `99b3c2de` | awk -v 实测（8080 检出、18080 不误判） |
+| IN-04 | **保留**：`confirm_danger()` 是 D-00 质量要求的库级 API（lib/preflight.sh），供未来危险操作复用，非死代码 | — | — |
+| IN-05 | **已修复**：Dockerfile 头注释更正为本地/生产共用 | `99b3c2de` | — |
+| IN-06 | **已修复**：P-01 预检端口模式收紧为 `"3307"`/`:3307:3306` 等映射形态，base64 口令数字子串不误伤 | `99b3c2de` | 双样本实测（检出 override、不伤口令） |
+| IN-07 | **已修复**：手册起栈章 + 排查附录补「MySQL 口令首初始化生效」说明 | `43a94a3b` | 关键词断言 |
+
+**残留风险：** 无未处置的 Critical/Warning。手册执行顺序已偏离 02-03-PLAN.md must_have 首条字面（用户批准的 CR-01 重排，详见 02-03-SUMMARY.md Deviations）。
