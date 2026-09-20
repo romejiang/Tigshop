@@ -47,4 +47,4 @@ echo "服务器端更新完成。验证（探针用 GET，勿用 -I——HEAD �
 echo "  curl -s https://api.shop.everythingisnumber.cn/api/common/config/base | head -c 120"
 echo ""
 echo "提示：若本次改动含 docker/nginx 配置文件（如 prod.conf），另需在服务器执行："
-echo "  CF=\"docker compose -f docker-compose.yml -f docker-compose.prod.yml\"; \$CF restart nginx（手册第 10 章）"
+echo "  cd ~/fastshop && ./scripts/server/cf.sh restart nginx    # 手册第 10 章"
