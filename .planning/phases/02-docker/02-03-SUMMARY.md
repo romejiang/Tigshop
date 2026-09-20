@@ -32,10 +32,10 @@ key-files:
   modified: []
 
 key-decisions:
-  - "执行顺序按 must_have 真理钉死：DNS(dig 验证) → Caddy 追加 reload → 00-preflight → push-code → 10-up → 20-install → 30-verify → 前端发布（P-06）；Caddy 前置使证书签发与服务器作业并行，起栈后 HTTPS 即 200"
-  - "Caddy 章节内联 00-preflight 同款 Caddyfile 路径探测命令（systemctl/ps 两分支），解除章节顺序对 preflight 输出的依赖"
+  - "执行顺序初版按 must_have 真理（DNS→Caddy→…）；code review CR-01 后经用户批准重排为 DNS→preflight→push-code→up→install→verify→Caddy→前端（见 Deviations）"
+  - "Caddy 章节内联 00-preflight 同款 Caddyfile 路径探测命令（systemctl/ps 两分支），并依赖第 3 章 preflight 的输出"
   - "验收清单采用五组结构，可调试（DEPLOY-04）按 plan acceptance 口径并入第五组（队列与防护）"
-  - "手册全部口令示例以 <请自行生成> 占位；AccessKey 轮换提醒置手册末尾（第 13 章）"
+  - "手册全部口令示例以 <请自行生成> 占位；AccessKey 轮换提醒置手册末尾（第 13 章）；ADMIN_PASS 经 .env.deploy 注入而非命令行内联（WR-03）"
 
 patterns-established:
   - "部署手册章节顺序即执行顺序 + 首屏最高危陷阱置顶（P-01 双 -f）"
@@ -45,7 +45,7 @@ requirements-completed: [DEPLOY-02, DEPLOY-04, DEPLOY-05]
 
 coverage:
   - id: D1
-    description: "分步部署手册 scripts/README.md：十三章完整覆盖控制台准备→DNS→Caddy→preflight→push-code→起栈→安装→验证→前端发布→运维→回滚→排查→密钥轮换"
+    description: "分步部署手册 scripts/README.md：十三章完整覆盖控制台准备→DNS→preflight→push-code→起栈→安装→验证→Caddy（安全置后，CR-01）→前端发布→运维→回滚→排查→密钥轮换"
     requirement: DEPLOY-02
     verification:
       - kind: automated
@@ -115,7 +115,21 @@ status: complete
 
 ## Deviations from Plan
 
-None - plan executed exactly as written.
+**1. [Rule 4 - 安全/架构，用户已批准] CR-01：手册执行顺序重排——Caddy 公网上线移至安装锁定之后**
+- **Found during:** code review（02-REVIEW.md CR-01，跨文件实证：install/index.php:31 守卫形态 + prod.conf `^~ /install` 只挡物理路径）
+- **Issue:** 原顺序（DNS→Caddy→…→install）在「起栈完成→安装完成」之间把 `/api/install/index?step=3` 无认证暴露到公网，域名随 CT 日志即可被发现
+- **Fix:** 章节重排为 DNS→preflight→push-code→up→install→verify→**Caddy（第 8 章，最后）**→前端发布；install.lock 生成前安装向导仅在服务器回环可达。P-06 子约束（DNS 先于 Caddy）保持
+- **Plan 偏差声明：** 02-03-PLAN.md must_have 首条字面顺序（DNS→Caddy→preflight→…）以此重排为准——verify 时该真理按新顺序核对（用户已在本会话批准）
+- **Files modified:** scripts/README.md（全章重排 + WR-03 同步修复）
+- **Verification:** README 章序断言（Caddy 第 8 章在安装 6/验证 7 之后）+ Task 1 全部 grep 验收断言重跑通过
+- **Committed in:** `00c77d51`
+
+**2. [Rule 1 - Bug] CR-02/WR-01/02/05/07/09 等脚本修复随 code review 一并落地**
+- 明细与逐条验证证据见 `02-REVIEW.md` 处置记录表（提交 `e622b360`/`99b3c2de`/`32577d17`/`43a94a3b`）
+
+---
+**Total deviations:** 2（1 条用户批准的安全重排 + 1 组 code review 修复批次）
+**Impact:** 部署安全性显著提升（消灭公网抢跑窗口）；手册/脚本口径保持一致，全部验收断言重跑通过。
 
 ## Issues Encountered
 

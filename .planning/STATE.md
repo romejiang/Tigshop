@@ -4,10 +4,10 @@ current_phase: 02
 current_phase_name: 服务器 Docker 化部署
 status: verifying
 stopped_at: Completed 02-03-PLAN.md（Phase 2 全部 3 计划交付，待用户执行部署与验收）
-last_updated: "2026-09-20T11:44:34.655Z"
+last_updated: "2026-09-20T13:31:50.080Z"
 last_activity: 2026-09-20
 last_activity_desc: Phase 02 execution started
-state_head: f64424ae67407bf9fc72795835e8225e4de71347
+state_head: 232c773ba513067ecdae5bdf2ab8c82626e6f1e6
 progress:
   total_phases: 2
   completed_phases: 1
@@ -87,6 +87,7 @@ Recent decisions affecting current work:
 - [Phase 02]: [Phase 02] 发布脚本零凭证形态：ossutil64 走默认 ~/.ossutilconfig（v1 无 profile 参数）、aliyun 走 --profile everything；参数形态字面量不进注释防验收 grep 误报（02-02） — D-15/D-16 红线执行结论；02-01 --delete 注释同类问题的模式化预防
 - [Phase 02]: 手册执行顺序按 must_have 真理钉死：DNS(dig)→Caddy→preflight→push-code→10-up→20-install→30-verify→前端发布；Caddy 前置使证书签发与服务器作业并行 — plan action 章节编号与真理顺序不一致时真理优先；Caddy 章内联 00-preflight 同款路径探测命令解除对 preflight 输出的顺序依赖（02-03）
 - [Phase 02]: 02-03 由编排器内联执行：两次 gsd-executor 子代理分派均因路由模型配额（5h/7d 窗 403）失败且零产出，按既定失败恢复路径切换 — 记录流程事实：子代理配额耗尽时编排器内联执行是同等工作目录顺序模式下的合规恢复路径；产物口径与子代理执行一致（02-03）
+- [Phase 02]: 手册执行顺序按 CR-01 修复重排：DNS→preflight→push-code→up→install→verify→Caddy（最后）→前端——消灭安装向导公网抢跑窗口；supersede 同日较早的 Caddy 前置决策 — code review CR-01 实证 install.lock 前 /api/install 路由形态对公网无认证可达（nginx ^~ /install 只挡物理路径），重排是唯一彻底手段；用户已在 review 处置决策中批准；P-06（DNS 先于 Caddy）保持（02-03）
 
 ### Pending Todos
 
