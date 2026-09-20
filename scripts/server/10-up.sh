@@ -20,8 +20,10 @@ require_var REDIS_PASSWORD "见手册「起栈」章节 .env.deploy 模板"
 # --- 前置检查 ---
 [ -f docker-compose.prod.yml ] || { echo "[FAIL] ${DEPLOY_ROOT} 下无 docker-compose.prod.yml——先在本机执行 scripts/push-code.sh"; exit 1; }
 
-# P-01 防护：config 预检，检出本地开发 override 痕迹（宿主端口 3307/6380 或 dev ini 挂载）即拒绝起栈
-if $CF config 2>/dev/null | grep -Eq '3307|6380|zz-dev\.ini'; then
+# P-01 防护：config 预检，检出本地开发 override 痕迹即拒绝起栈
+# IN-06：端口模式用带引号/冒号的映射形态（"3307"/"6380"/:3307:3306/:6380:6379），
+# base64 口令字符集不含 " 和 :，不会误伤口令中碰巧出现的数字子串
+if $CF config 2>/dev/null | grep -Eq 'zz-dev\.ini|"3307"|"6380"|:3307:3306|:6380:6379'; then
   echo "[FAIL] 检出本地开发 override 痕迹（3307/6380 端口或 zz-dev.ini），override 混入，停止起栈" >&2
   exit 1
 fi

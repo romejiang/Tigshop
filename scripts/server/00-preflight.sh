@@ -41,15 +41,16 @@ else
   say_fail "可用磁盘 ${avail_g:-未知}G < 10G——清理后重试"
 fi
 
-# 4. 8080 端口未被非 fastshop 进程占用（D-04 基线：fastshop nginx 绑 127.0.0.1:8080）
-if ss -ltn 2>/dev/null | awk '$4 ~ /:8080$/ {found=1} END {exit !found}'; then
+# 4. HTTP_PORT（默认 8080）未被非 fastshop 进程占用（D-04 基线：fastshop nginx 绑 127.0.0.1:$HTTP_PORT）
+HTTP_PORT="${HTTP_PORT:-8080}"
+if ss -ltn 2>/dev/null | awk -v port="$HTTP_PORT" '$4 ~ ":"port"$" {found=1} END {exit !found}'; then
   if docker ps --filter "name=fastshop-nginx" --format '{{.Names}}' 2>/dev/null | grep -q .; then
-    say_info "8080 已被 fastshop-nginx 容器占用（重跑场景，幂等通过）"
+    say_info "${HTTP_PORT} 已被 fastshop-nginx 容器占用（重跑场景，幂等通过）"
   else
-    say_fail "8080 被非 fastshop 进程占用，fastshop nginx 无法绑定（D-04）：$(ss -ltnp 2>/dev/null | grep ':8080' || echo '（无权限查看进程名）')"
+    say_fail "${HTTP_PORT} 被非 fastshop 进程占用，fastshop nginx 无法绑定（D-04）：$(ss -ltnp 2>/dev/null | grep ":${HTTP_PORT}" || echo '（无权限查看进程名）')"
   fi
 else
-  say_ok "8080 端口空闲（D-04 基线）"
+  say_ok "${HTTP_PORT} 端口空闲（D-04 基线）"
 fi
 
 # 5. rsync 存在（接收本机 push-code.sh 同步）

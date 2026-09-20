@@ -1,5 +1,5 @@
-# FastShop 本地开发 PHP-FPM 镜像（Phase 1 新增资产）
-# 依据：.planning/phases/01-mac-docker/01-RESEARCH.md Pattern 2
+# FastShop PHP-FPM 镜像（Phase 1 新增资产；本地开发与生产共用同一镜像——差异全在挂载的 zz-dev.ini/zz-prod.ini）
+# 依据：.planning/phases/01-mac-docker/01-RESEARCH.md Pattern 2 + 02-CONTEXT.md D-18（pecl redis 锁版）
 # 严禁在镜像内安装 PHP 依赖或 COPY php/ 源码 —— vendor 已随仓库提交，靠 bind mount 进容器
 FROM php:8.3-fpm
 
