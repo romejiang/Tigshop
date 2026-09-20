@@ -1,0 +1,547 @@
+<!DOCTYPE html><html  lang="zh-CN" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0">
+<title>iOS APP 发布与证书申请指南 - Tigshop开源商城系统</title>
+<link rel="preconnect" href="https://oss.tigshop.com">
+<script>(function(){try{if(/(?:^|;\s*)accessToken=[^;\s]/.test(document.cookie)){document.documentElement.classList.add('is-logged-in');var a=localStorage.getItem('u_avatar');if(a){document.documentElement.style.setProperty('--u-avatar','url("'+a+'")')}}}catch(e){}})()</script>
+<script>(function(w,d,t,r,u){var f,n,i;w[u]=w[u]||[],f=function(){var o={ti:"343218309", enableAutoSpaTracking: true};o.q=w[u],w[u]=new UET(o),w[u].push("pageLoad")},n=d.createElement(t),n.src=r,n.async=1,n.onload=n.onreadystatechange=function(){var s=this.readyState;s&&s!=="loaded"&&s!=="complete"||(f(),n.onload=n.onreadystatechange=null)},i=d.getElementsByTagName(t)[0],i.parentNode.insertBefore(n,i)})(window,document,"script","//bat.bing.com/bat.js","uetq");</script>
+<script>window.uetq = window.uetq || [];window.uetq.push('consent', 'default', {'ad_storage': 'denied'});</script>
+<script>window.uetq = window.uetq || [];window.uetq.push('consent', 'update', {'ad_storage': 'granted'});</script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "u8gh0ewb8o");</script>
+<link rel="stylesheet" href="../../_nuxt/entry.CGoLzeqi.css" crossorigin>
+<link rel="stylesheet" href="../../_nuxt/_id_.G5IBEAld.css" crossorigin>
+<link rel="stylesheet" href="../../_nuxt/Breadcrumb.B2nzeLso.css" crossorigin>
+<link rel="stylesheet" href="../../_nuxt/Viewer.Epz83ZFW.css" crossorigin>
+<link rel="stylesheet" href="../../_nuxt/title-define.CoJi_CTi.css" crossorigin>
+<link rel="stylesheet" href="../../_nuxt/RecordInformation.DTsOHV51.css" crossorigin>
+<link rel="stylesheet" href="../../_nuxt/SearchDialog.BL6sRHgj.css" crossorigin>
+<link rel="modulepreload" as="script" crossorigin href="../../_nuxt/BASQFHJH.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/BCxQqyW_.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/8ff4UdvZ.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/DkLmcvxJ.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/DTaR4zWM.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/BBd22DOP.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/DqWayJVW.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/CZSM2GG4.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/CMdz2SF-.js">
+<link rel="modulepreload" as="script" crossorigin href="https://www.tigshop.com/_nuxt/CJ9qwm0w.js">
+<script type="module" src="../../_nuxt/BASQFHJH.js" crossorigin></script>
+<link rel="prefetch" as="image" type="image/png" href="https://www.tigshop.com/_nuxt/avatar.DVy7d9sc.png">
+<link rel="prefetch" as="image" type="image/svg+xml" href="https://www.tigshop.com/_nuxt/wechat.CpheXgwT.svg">
+<link rel="prefetch" as="image" type="image/png" href="../../_nuxt/share-ico.DOiGlym7.png">
+<link rel="prefetch" as="image" type="image/png" href="../../_nuxt/signs.DIOItv75.png">
+<link rel="prefetch" as="image" type="image/png" href="../../_nuxt/favicon.D_kHXH14.png">
+<meta name="author" content="Tigshop">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://oss.tigshop.com/official/img/pc/202606/1781081676eIznhgJPYhnAjnpNdE.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://oss.tigshop.com/official/img/pc/202606/1781081676eIznhgJPYhnAjnpNdE.png">
+<meta name="baidu-site-verification" content="codeva-thguazM63c">
+<meta name="msvalidate.01" content="3F2592C9E3BB89F3DEAF2D22DB14AA85">
+<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="canonical" href="717213675088302703.html">
+<meta property="og:url" content="https://www.tigshop.com/course/tigshopkf/717213675088302703">
+<link id="i18n-xd" rel="alternate" href="717213675088302703.html" hreflang="x-default">
+<link id="i18n-alt-zh" rel="alternate" href="717213675088302703.html" hreflang="zh">
+<link id="i18n-alt-zh-CN" rel="alternate" href="717213675088302703.html" hreflang="zh-CN">
+<link id="i18n-alt-en" rel="alternate" href="https://www.tigshop.com/en/course/tigshopkf/717213675088302703" hreflang="en">
+<link id="i18n-alt-en-US" rel="alternate" href="https://www.tigshop.com/en/course/tigshopkf/717213675088302703" hreflang="en-US">
+<meta name="description" content="目录
+
+前置准备
+证书类型说明
+注册 Apple 开发者账号
+生成 CSR 证书签名请求
+创建 App ID
+申请开发与发布证书
+添加调试设备
+创建描述文件（Provisioning Profile）">
+<meta name="keywords" content>
+<meta property="og:site_name" content="Tigshop开源商城系统">
+<meta property="og:title" content="iOS APP 发布与证书申请指南">
+<meta property="og:description" content="目录
+
+前置准备
+证书类型说明
+注册 Apple 开发者账号
+生成 CSR 证书签名请求
+创建 App ID
+申请开发与发布证书
+添加调试设备
+创建描述文件（Provisioning Profile）">
+<meta name="twitter:title" content="iOS APP 发布与证书申请指南">
+<meta name="twitter:description" content="目录
+
+前置准备
+证书类型说明
+注册 Apple 开发者账号
+生成 CSR 证书签名请求
+创建 App ID
+申请开发与发布证书
+添加调试设备
+创建描述文件（Provisioning Profile）">
+<meta itemprop="name" content="iOS APP 发布与证书申请指南">
+<meta itemprop="description" content="目录
+
+前置准备
+证书类型说明
+注册 Apple 开发者账号
+生成 CSR 证书签名请求
+创建 App ID
+申请开发与发布证书
+添加调试设备
+创建描述文件（Provisioning Profile）">
+<meta itemprop="image" content="https://oss.tigshop.com/official/img/pc/202606/1781081676eIznhgJPYhnAjnpNdE.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"iOS APP 发布与证书申请指南","description":"目录\n\n前置准备\n证书类型说明\n注册 Apple 开发者账号\n生成 CSR 证书签名请求\n创建 App ID\n申请开发与发布证书\n添加调试设备\n创建描述文件（Provisioning Profile）","datePublished":"2024-07-19 13:38:28","author":{"@type":"Organization","name":"Tigshop","url":"https://www.tigshop.com"},"publisher":{"@type":"Organization","name":"Tigshop","url":"https://www.tigshop.com"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.tigshop.com/course/tigshopkf/717213675088302703"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://www.tigshop.com/"},{"@type":"ListItem","position":2,"name":"文档中心","item":"https://www.tigshop.com/course/"},{"@type":"ListItem","position":3,"name":"Tigshop 开发文档","item":"https://www.tigshop.com/course/tigshopkf/index"},{"@type":"ListItem","position":4,"name":"iOS APP 发布与证书申请指南"}]}</script></head><body><!--teleport start anchor--><!--teleport anchor--><!--teleport start anchor--><!----><!--teleport anchor--><div id="el-popper-container-1024"><!--teleport start anchor--><div style="z-index:2002;position:absolute;left:0;top:0;width:183px;display:none;" class="el-popper is-light el-tooltip el-popover" tabindex="-1" aria-hidden="true"><!--[--><!--[--><!--[--><!--[--><!--v-if--><!--[--><div class="share-box" data-v-81653a7d><img "https://www.tigshop.com/course/tigshopkf/src" alt="QR Code" class="qrcode" data-v-81653a7d><div style="text-align:center;" data-v-81653a7d>打开微信，扫码分享</div></div><!--]--><!--]--><span class="el-popper__arrow" style="position:absolute;" data-popper-arrow></span><!--]--><!--]--><!--]--></div><!--teleport anchor--></div><div id="__nuxt"><div class="app" style=""><!--[--><!--[--><div data-v-81653a7d><div class="main-wrapper" data-v-81653a7d><div class="module_aside" data-v-81653a7d><div class="menu-aside-btn-con" data-v-81653a7d><svg width="1em" height="1em" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" class="larkui-icon larkui-icon-catalog icon-svg index-module_size_wVASz" currentColor="#323233" data-name="Catalog" style="width:24px;min-width:24px;height:24px;" data-v-81653a7d><path d="M42 88.992C30.31 84.554 22 73.247 22 60c0-17.12 13.88-31 31-31 17.12 0 31 13.88 31 31 0 13.99-9.268 25.817-22 29.673V111c0 5.43 4.327 9.848 9.72 9.996L72 121h22c5.523 0 10 4.477 10 10 0 5.43-4.327 9.848-9.72 9.996L94 141H72c-3.506 0-6.872-.602-10-1.707V186c0 5.43 4.327 9.848 9.72 9.996L72 196h22c5.523 0 10 4.477 10 10 0 5.43-4.327 9.848-9.72 9.996L94 216H72c-16.403 0-29.731-13.164-29.996-29.504L42 186ZM53 49c-6.075 0-11 4.925-11 11s4.925 11 11 11 11-4.925 11-11-4.925-11-11-11Zm150-14h-50c-13.807 0-25 11.193-25 25s11.193 25 25 25h50c13.807 0 25-11.193 25-25s-11.193-25-25-25Zm-50 20h50a5 5 0 1 1 0 10h-50a5 5 0 1 1 0-10Zm50 45h-50c-13.807 0-25 11.193-25 25s11.193 25 25 25h50c13.807 0 25-11.193 25-25s-11.193-25-25-25Zm-50 20h50a5 5 0 1 1 0 10h-50a5 5 0 1 1 0-10Zm50 45h-50c-13.807 0-25 11.193-25 25s11.193 25 25 25h50c13.807 0 25-11.193 25-25s-11.193-25-25-25Zm-50 20h50a5 5 0 1 1 0 10h-50a5 5 0 1 1 0-10Z" fill="currentColor" fill-rule="nonzero" data-v-81653a7d></path></svg></div><div class="module_aside_main" data-v-81653a7d><div class="head" style="flex:0;" data-v-81653a7d><div class="tmenu" data-v-81653a7d><a href="https://www.tigshop.com/" class="" data-v-81653a7d><img src="../../_nuxt/favicon.D_kHXH14.png" alt="Tigshop开源商城系统" class="home_link" data-v-81653a7d></a><svg class="icon icon-dropdown ico-right ico-right" width="14" height="14" data-v-81653a7d><use xlink:href="#icon-dropdown"></use></svg><a href="https://www.tigshop.com/course" class="" data-v-81653a7d>官方文档中心</a></div><div class="title" data-v-81653a7d><svg class="icon icon-book ico ico" width="20" height="20" data-v-81653a7d><use xlink:href="#icon-book"></use></svg><span data-v-81653a7d>Tigshop 开发文档</span></div></div><div style="flex:1;" data-v-81653a7d><nav class="nav-main column-box" data-v-81653a7d><a href="index.html" class="" data-v-81653a7d><div class="nav-item column-box-1" data-v-81653a7d><svg class="icon icon-home home-ico home-ico" width="16" height="16" data-v-81653a7d><use xlink:href="#icon-home"></use></svg><div class="nav-name" data-v-81653a7d>首页</div></div></a><div class="el-scrollbar main-menu column-box-2" data-v-81653a7d><div class="el-scrollbar__wrap el-scrollbar__wrap--hidden-default" style="max-height:100%;"><div class="el-scrollbar__view" style=""><!--[--><div class="children" data-v-81653a7d><!--[--><!--]--><div class="nav-main" data-v-81653a7d data-v-c0db0dba><!--[--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>系统结构</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><a href="797212837367142958.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>数据结构（一）</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-18 14:22:16</div></div></div></a><a href="877213746948674102.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>数据结构（二）</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 15:38:14</div></div></div></a><a href="307213747602711911.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>数据结构（三）</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 15:39:20</div></div></div></a><!--]--><!----></div><!--]--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>技术分享</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><!--]--><!----></div><!--]--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>开发环境部署常见问题</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><a href="757261224672535953.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>Node.js 安装</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-09-12 14:27:47</div></div></div></a><a href="167261263592747767.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>vue3+vite 安装配置</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-12-23 10:30:39</div></div></div></a><!--]--><!----></div><!--]--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>前端PC开发</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><a href="507213676200552434.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>目录结构</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:40:20</div></div></div></a><a href="697213676452655724.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发规范</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:40:45</div></div></div></a><a href="287213677012607184.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>pc发布CSR（客户端渲染）</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:41:41</div></div></div></a><a href="877363996159603211.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>pc发布SSR（服务端渲染）</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-01-09 13:13:35</div></div></div></a><a href="317400188229032892.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发配置</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-02-20 10:33:42</div></div></div></a><!--]--><!----></div><!--]--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>前端Uniapp开发</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><a href="477213673421561663.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>目录结构</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:35:42</div></div></div></a><a href="657213673573404508.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发规范</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:35:57</div></div></div></a><a href="327213674433314817.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发配置</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:37:23</div></div></div></a><a href="727213674782344133.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>H5/公众号发布</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:37:58</div></div></div></a><a href="697213674960479379.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>小程序发布</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:38:16</div></div></div></a><a aria-current="page" href="717213675088302703.html" class="router-link-active router-link-exact-active" data-v-c0db0dba><div class="nav-item active" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>iOS APP 发布与证书申请指南</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:38:28</div></div></div></a><a href="667213675408149654.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>Android APP发布</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:39:00</div></div></div></a><a href="657471049790743391.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>ios 真机调试配置</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-05-13 10:56:19</div></div></div></a><!--]--><!----></div><!--]--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>前端Admin开发</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><a href="167237059006994137.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>更换登录地址/绑定二级域名</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-12-27 10:19:40</div></div></div></a><a href="547213664391964144.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>目录结构</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:20:39</div></div></div></a><a href="217213664567389362.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发规范</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:20:56</div></div></div></a><a href="277213672739792148.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>配置和发布</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:34:33</div></div></div></a><a href="417213673122473850.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>新增目录和权限（旧）</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-19 13:35:12</div></div></div></a><a href="537502096030002633.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>新增目录和权限（新）</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-06-18 09:20:03</div></div></div></a><!--]--><!----></div><!--]--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>JAVA后端API开发</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><a href="407447067852026921.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>目录结构</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-04-15 16:46:25</div></div></div></a><a href="847447091942954718.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发规范</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-04-15 17:26:34</div></div></div></a><a href="247447096075248424.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>接口文档</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-04-15 17:33:27</div></div></div></a><a href="637447099467431135.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发配置</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-04-15 17:39:06</div></div></div></a><a href="467447101670876567.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>新增业务</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2025-04-15 17:42:47</div></div></div></a><!--]--><!----></div><!--]--><!--[--><div class="unspread nav-item" data-v-c0db0dba><div class="tab-blank depth-0" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba><svg class="icon icon-dropdown2 ico-down ico-down" width="16" height="16" data-v-c0db0dba><use xlink:href="#icon-dropdown2"></use></svg></div><div class="nav-name" data-v-c0db0dba>PHP后端API开发</div><span data-v-c0db0dba></span></div><div data-v-c0db0dba><!--[--><a href="357212838522365910.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>目录结构</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-18 14:24:12</div></div></div></a><a href="817212838691193165.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发规范</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-18 14:24:29</div></div></div></a><a href="387212848599237112.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>新增业务</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-18 14:40:59</div></div></div></a><a href="487212849114996514.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>开发配置</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-07-18 14:41:51</div></div></div></a><a href="247260487438974597.html" class="" data-v-c0db0dba><div class="nav-item" data-v-c0db0dba><div class="tab-blank depth-1" data-v-c0db0dba></div><div class="drop-ico" data-v-c0db0dba></div><div class="tab-info" data-v-c0db0dba><div class="nav-name" data-v-c0db0dba>接口文档</div><div class="nav-dash" data-v-c0db0dba></div><div class="nav-time" data-v-c0db0dba>2024-09-11 17:59:03</div></div></div></a><!--]--><!----></div><!--]--><!--]--></div></div><!--]--></div></div><!--[--><div class="el-scrollbar__bar is-horizontal" style="display:none;"><div class="el-scrollbar__thumb" style="width:;transform:translateX(0%);"></div></div><div class="el-scrollbar__bar is-vertical" style="display:none;"><div class="el-scrollbar__thumb" style="height:;transform:translateY(0%);"></div></div><!--]--></div><div class="column-box-3" style="height:120px;" data-v-81653a7d></div></nav></div></div></div><div class="module_main" data-v-81653a7d><div class="main-container" data-v-81653a7d><div class="main" id="markdown-body" data-v-81653a7d><nav class="breadcrumb-nav" aria-label="breadcrumb" data-v-81653a7d data-v-a8c8c24d><ol class="breadcrumb-list" data-v-a8c8c24d><!--[--><li class="breadcrumb-item" data-v-a8c8c24d><a href="https://www.tigshop.com/" class="breadcrumb-link" data-v-a8c8c24d>首页</a><span class="breadcrumb-sep" data-v-a8c8c24d>/</span></li><li class="breadcrumb-item" data-v-a8c8c24d><a href="https://www.tigshop.com/course/" class="breadcrumb-link" data-v-a8c8c24d>文档中心</a><span class="breadcrumb-sep" data-v-a8c8c24d>/</span></li><li class="breadcrumb-item" data-v-a8c8c24d><a href="index.html" class="breadcrumb-link" data-v-a8c8c24d>Tigshop 开发文档</a><span class="breadcrumb-sep" data-v-a8c8c24d>/</span></li><li class="breadcrumb-item" data-v-a8c8c24d><span class="breadcrumb-current" data-v-a8c8c24d>iOS APP 发布与证书申请指南</span><!----></li><!--]--></ol></nav><!----><div data-v-81653a7d><div class="main-title" data-v-81653a7d><h1 data-v-81653a7d>iOS APP 发布与证书申请指南</h1><div class="share-row flex align-center" data-v-81653a7d><div class="flex align-center" data-v-81653a7d><svg class="icon icon-link icon icon" width="12" height="12" data-v-81653a7d><use xlink:href="#icon-link"></use></svg><svg class="icon icon-link-hover icon-hover icon-hover" width="12" height="12" data-v-81653a7d><use xlink:href="#icon-link-hover"></use></svg><span style="white-space:nowrap;" data-v-81653a7d>复制链接</span></div><div class="line" data-v-81653a7d></div><!--[--><div class="flex align-center el-tooltip__trigger el-tooltip__trigger" data-v-81653a7d><svg class="icon icon-share icon icon" width="10" height="10" data-v-81653a7d><use xlink:href="#icon-share"></use></svg><svg class="icon icon-share-hover icon-hover icon-hover" width="10" height="10" data-v-81653a7d><use xlink:href="#icon-share-hover"></use></svg><span style="white-space:nowrap;" data-v-81653a7d>分享页面</span></div><!--teleport start--><!--teleport end--><!--]--></div></div><div class="" data-v-81653a7d><div class="markdown-body" class="markdown-body markdown-body" data-v-81653a7d data-v-b91cf390><h2>目录</h2>
+<ol>
+<li><a href="717213675088302703.html#%E4%B8%80%E5%89%8D%E7%BD%AE%E5%87%86%E5%A4%87">前置准备</a></li>
+<li><a href="717213675088302703.html#%E4%BA%8C%E8%AF%81%E4%B9%A6%E7%B1%BB%E5%9E%8B%E8%AF%B4%E6%98%8E">证书类型说明</a></li>
+<li><a href="717213675088302703.html#%E4%B8%89%E6%B3%A8%E5%86%8C-apple-%E5%BC%80%E5%8F%91%E8%80%85%E8%B4%A6%E5%8F%B7">注册 Apple 开发者账号</a></li>
+<li><a href="717213675088302703.html#%E5%9B%9B%E7%94%9F%E6%88%90-csr-%E8%AF%81%E4%B9%A6%E7%AD%BE%E5%90%8D%E8%AF%B7%E6%B1%82">生成 CSR 证书签名请求</a></li>
+<li><a href="717213675088302703.html#%E4%BA%94%E5%88%9B%E5%BB%BA-app-id">创建 App ID</a></li>
+<li><a href="717213675088302703.html#%E5%85%AD%E7%94%B3%E8%AF%B7%E5%BC%80%E5%8F%91%E4%B8%8E%E5%8F%91%E5%B8%83%E8%AF%81%E4%B9%A6">申请开发与发布证书</a></li>
+<li><a href="717213675088302703.html#%E4%B8%83%E6%B7%BB%E5%8A%A0%E8%B0%83%E8%AF%95%E8%AE%BE%E5%A4%87">添加调试设备</a></li>
+<li><a href="717213675088302703.html#%E5%85%AB%E5%88%9B%E5%BB%BA%E6%8F%8F%E8%BF%B0%E6%96%87%E4%BB%B6provisioning-profile">创建描述文件（Provisioning Profile）</a></li>
+<li><a href="717213675088302703.html#%E4%B9%9D%E5%AF%BC%E5%87%BA-p12-%E8%AF%81%E4%B9%A6">导出 P12 证书</a></li>
+<li><a href="717213675088302703.html#%E5%8D%81%E9%85%8D%E7%BD%AE-uniapp-%E9%A1%B9%E7%9B%AE">配置 UniApp 项目</a></li>
+<li><a href="717213675088302703.html#%E5%8D%81%E4%B8%80hbuilderx-%E4%BA%91%E6%89%93%E5%8C%85%E4%B8%8E-xcode-%E9%85%8D%E7%BD%AE">HBuilderX 云打包与 Xcode 配置</a></li>
+<li><a href="717213675088302703.html#%E5%8D%81%E4%BA%8C%E6%B5%8B%E8%AF%95%E5%BA%94%E7%94%A8">测试应用</a></li>
+<li><a href="717213675088302703.html#%E5%8D%81%E4%B8%89%E5%8F%91%E5%B8%83%E5%88%B0-app-store">发布到 App Store</a></li>
+<li><a href="717213675088302703.html#%E5%8D%81%E5%9B%9B%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98">常见问题</a></li>
+</ol>
+<hr>
+<h2>一、前置准备</h2>
+<p>发布 iOS 应用需要以下环境与账号：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody><tr><td><strong>Apple 开发者账号</strong></td><td>已加入 Apple Developer Program（个人/公司 <strong>99 美元/年</strong>，企业 <strong>299 美元/年</strong>）</td></tr><tr><td><strong>Mac 电脑</strong></td><td>必须使用 macOS 系统（生成 CSR、导出 P12、Xcode 打包均依赖 Mac）</td></tr><tr><td><strong>Xcode</strong></td><td>安装最新版 Xcode</td></tr><tr><td><strong>UniApp 项目</strong></td><td>确保项目在 HBuilderX 中可正常运行</td></tr><tr><td><strong>iOS 设备</strong>（可选）</td><td>用于真机调试与测试</td></tr></tbody></table>
+<blockquote>
+<p><strong>说明</strong>：若已通过第三方工具或旧 Mac 申请过 P12 证书，可在 Windows 等非 Mac 环境使用已有证书进行云打包；但首次申请证书仍建议在 Mac 上完成。</p>
+</blockquote>
+<hr>
+<h2>二、证书类型说明</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>证书类型</th><th>用途</th><th>有效期</th><th>数量限制</th></tr></thead><tbody><tr><td><strong>Apple Development</strong>（开发证书）</td><td>真机调试、开发测试</td><td>1 年</td><td>每个账号最多 2 个</td></tr><tr><td><strong>Apple Distribution</strong>（发布证书）</td><td>App Store 上架、Ad Hoc 内测分发</td><td>1 年</td><td>每个团队最多 1 个</td></tr><tr><td><strong>APNs Development</strong></td><td>开发环境推送通知</td><td>1 年</td><td>每个 App ID 1 个</td></tr><tr><td><strong>APNs Distribution</strong></td><td>生产环境推送通知</td><td>1 年</td><td>每个 App ID 1 个</td></tr></tbody></table>
+<p><strong>描述文件（.mobileprovision）类型：</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类型</th><th>用途</th></tr></thead><tbody><tr><td><strong>iOS App Development</strong></td><td>开发调试，需绑定测试设备 UDID</td></tr><tr><td><strong>Ad Hoc</strong></td><td>内测分发，仅描述文件内包含 UDID 的设备可安装</td></tr><tr><td><strong>App Store</strong></td><td>上架 App Store 的正式包</td></tr></tbody></table>
+<hr>
+<h2>三、注册 Apple 开发者账号</h2>
+<p>若尚未开通开发者账号，按以下步骤注册：</p>
+<ol>
+<li>使用有效的 <strong>Apple ID</strong> 登录 <a href="https://developer.apple.com/">Apple Developer</a>。</li>
+<li>点击 <strong>Join the Apple Developer Program</strong>。</li>
+<li>选择账号类型：
+<ul>
+<li><strong>个人账号</strong>：99 美元/年，适用于独立开发者，可上架 App Store。</li>
+<li><strong>公司/组织账号</strong>：99 美元/年，需提供 D-U-N-S 编号，苹果可能电话核实。</li>
+<li><strong>企业账号</strong>：299 美元/年，用于内部分发，不可上架 App Store。</li>
+</ul>
+</li>
+<li>填写资料并支付年费，审核通过后账号激活。</li>
+</ol>
+<hr>
+<h2>四、生成 CSR 证书签名请求</h2>
+<p>CSR（Certificate Signing Request）是所有证书申请的第一步，用于生成公钥和私钥对。</p>
+<h3>4.1 打开钥匙串访问</h3>
+<p>在 Mac 上打开 <strong>钥匙串访问</strong>（Launchpad → 其他 → 钥匙串访问）。</p>
+<h3>4.2 创建 CSR 文件</h3>
+<ol>
+<li>顶部菜单选择：<strong>钥匙串访问 → 证书助理 → 从证书颁发机构请求证书...</strong></li>
+</ol>
+<p><img src="../../../oss.tigshop.com/official/img/pc/202606/1781081676eIznhgJPYhnAjnpNdE.png" alt="image.png"></p>
+<ol start="2">
+<li>在「证书信息」窗口中填写：
+<ul>
+<li>
+<p><strong>用户电子邮件地址</strong>：开发者账号邮箱</p>
+</li>
+<li>
+<p><strong>常用名称</strong>：姓名或公司名称</p>
+</li>
+<li>
+<p><strong>请求是</strong>：选择 <strong>存储到磁盘</strong></p>
+</li>
+<li>
+<p>不要勾选「让我指定密钥对信息」</p>
+</li>
+</ul>
+</li>
+</ol>
+<p><img src="../../../oss.tigshop.com/official/img/pc/202606/1781081703QaEcIPEcArSe4fLjcp.png" alt="image.png"></p>
+<p><img src="../../../oss.tigshop.com/official/img/pc/202606/1781081728TDSYGFEY2wUTeci6kp.png" alt="image.png"></p>
+<ol start="3">
+<li>点击 <strong>继续</strong>，选择保存位置（建议桌面）。</li>
+<li>文件名保持默认 <code>CertificateSigningRequest.certSigningRequest</code>，点击 <strong>存储</strong> → <strong>完成</strong>。</li>
+</ol>
+<p>生成成功后，在钥匙串访问的 <strong>密钥</strong> 分类中会出现新的公钥和私钥对。<strong>请妥善保管私钥</strong>，后续导出 P12 时需要用到。</p>
+<hr>
+<h2>五、创建 App ID</h2>
+<p>每个 iOS 应用都需要唯一的 <strong>App ID（Bundle ID）</strong>，且须与 UniApp 项目 <code>manifest.json</code> 中的包名一致。</p>
+<h3>5.1 进入标识符管理</h3>
+<ol>
+<li>登录 <a href="https://developer.apple.com/account/">Apple Developer</a>。</li>
+<li>左侧选择 <strong>Certificates, Identifiers &#x26; Profiles</strong>。</li>
+<li>选择 <strong>Identifiers</strong>，点击右上角 <strong>+</strong>。</li>
+</ol>
+<h3>5.2 填写 App ID 信息</h3>
+<ol>
+<li>标识类型选择 <strong>App IDs</strong>，点击 <strong>Continue</strong>。</li>
+<li>平台选择 <strong>iOS, tvOS, watchOS</strong>。</li>
+<li><strong>Bundle ID</strong> 选择 <strong>Explicit（明确的）</strong>。</li>
+<li><strong>Description</strong>：填写应用描述。</li>
+<li><strong>Bundle ID</strong>：填写唯一标识，建议反域名格式，例如：
+<ul>
+<li><code>io.dcloud.hellouniapp</code></li>
+<li><code>com.companyname.appname</code></li>
+</ul>
+</li>
+<li>根据需求勾选服务（如 <strong>Push Notifications</strong> 推送、iCloud 等）。</li>
+<li>点击 <strong>Continue</strong> → <strong>Register</strong> 完成创建。</li>
+</ol>
+<blockquote>
+<p>若 App ID 已存在，可跳过本节，直接进入证书申请。</p>
+</blockquote>
+<hr>
+<h2>六、申请开发与发布证书</h2>
+<h3>6.1 登录开发者平台</h3>
+<ol>
+<li>打开浏览器访问 Apple Developer 官方网站</li>
+<li>使用你的开发者账号登录（需开启双重认证）</li>
+<li>点击左侧导航栏的 Certificates, IDs &#x26; Profiles 进入证书管理中心</li>
+</ol>
+<p><img src="../../../oss.tigshop.com/official/img/pc/202606/1781171301lXkmPjA28SHuTSRYeT.jpg" alt="11企业微信截图_7276076e-b3d5-4b2d-bac7-d6abaa0018d1.jpg"></p>
+<p><img src="../../../oss.tigshop.com/official/img/pc/202606/1781081945KqUBjsrbU3twIJCHgX.png" alt="image.png"></p>
+<h3>6.2 申请开发证书（Apple Development）</h3>
+<ol>
+<li>用于将应用安装到真机进行调试测试。</li>
+<li>在左侧选择 Certificates，然后点击右上角的 + 号创建新证书</li>
+<li>在 "Create a New Certificate" 页面，选择 Apple Development，点击 "Continue"</li>
+<li>在 "Upload a Certificate Signing Request" 页面，点击 "Choose File"</li>
+<li>选择第一步生成的CertificateSigningRequest.certSigningRequest文件</li>
+<li>点击 "Continue"，苹果服务器将自动生成证书</li>
+<li>证书生成成功后，点击 Download 下载证书文件（development.cer）</li>
+</ol>
+<p><img src="../../../oss.tigshop.com/official/img/pc/202606/1781081952B0jxtnTPPHDvAUDbF9.png" alt="image.png"></p>
+<p><img src="../../../oss.tigshop.com/official/img/pc/202606/1781171281iymF7iLraBEVKSzfeX.jpg" alt="33企业微信截图_4259d736-5a6e-4a1a-a06a-db0103b06ee2.jpg"></p>
+<h3>6.3 申请发布证书（Apple Distribution）</h3>
+<ol>
+<li>用于将应用上架到 App Store 或进行 Ad Hoc 企业内测分发，申请流程与开发证书完全相同：</li>
+<li>回到 Certificates 页面，再次点击右上角的 + 号</li>
+<li>选择 Apple Distribution，点击 "Continue"</li>
+<li>上传同一个 CSR 文件（无需重新生成），点击 "Continue"</li>
+<li>下载生成的发布证书（distribution.cer）</li>
+<li>重要提示：每个团队只能有一个有效的 Apple Distribution 证书。如果提示 "证书数量超过限制"，请先删除过期或不再使用的旧证书（删除旧证书不会影响已上架应用的正常运行）</li>
+</ol>
+<h3>6.4 安装证书到钥匙串</h3>
+<ol>
+<li>在钥匙串访问中选择 <strong>登录</strong> 钥匙串 → <strong>证书</strong> 分类。</li>
+<li>确认证书已安装且显示为「此证书已被此账户信任」。</li>
+</ol>
+<p>若证书显示「不受信任」，请检查系统日期时间是否正确，或重新下载 Apple 根证书。</p>
+<hr>
+<h2>七、添加调试设备</h2>
+<p>开发描述文件和 Ad Hoc 描述文件需要绑定测试设备的 <strong>UDID</strong>。</p>
+<ol>
+<li>在证书管理页面选择 <strong>Devices</strong>，点击 <strong>+</strong>。</li>
+<li>填写 <strong>设备名称</strong> 和 <strong>UDID</strong>。</li>
+<li>点击 <strong>Continue</strong> 完成添加。</li>
+</ol>
+<p><strong>获取设备 UDID 的方法：</strong></p>
+<ul>
+<li><strong>Xcode</strong>：连接设备 → Window → Devices and Simulators → 选中设备 → 复制 Identifier。</li>
+<li><strong>Finder</strong>（macOS Catalina 及以上）：连接设备 → 在 Finder 侧边栏选中设备 → 点击设备信息区域可显示 UDID。</li>
+<li><strong>设置 App</strong>：部分第三方工具或 TestFlight 也可获取。</li>
+</ul>
+<blockquote>
+<p>旧版文档中通过 iTunes 获取 UDID 的方式已不适用，请使用上述方法。</p>
+</blockquote>
+<hr>
+<h2>八、创建描述文件（Provisioning Profile）</h2>
+<p>描述文件将 <strong>App ID、证书和设备</strong> 绑定在一起，是真机调试和应用分发必不可少的文件。</p>
+<h3>8.1 开发描述文件（Development）</h3>
+<ol>
+<li>左侧选择 <strong>Profiles</strong>，点击 <strong>+</strong>。</li>
+<li>选择 <strong>iOS App Development</strong>，点击 <strong>Continue</strong>。</li>
+<li>选择已创建的 <strong>App ID</strong>，点击 <strong>Continue</strong>。</li>
+<li>选择需要绑定的 <strong>开发证书</strong>（建议勾选 Select All），点击 <strong>Continue</strong>。</li>
+<li>选择授权调试的 <strong>设备</strong>（建议勾选 Select All），点击 <strong>Continue</strong>。</li>
+<li>输入描述文件名称，点击 <strong>Generate</strong>。</li>
+<li>点击 <strong>Download</strong> 下载 <code>.mobileprovision</code> 文件。</li>
+</ol>
+<h3>8.2 发布描述文件（App Store）</h3>
+<ol>
+<li>点击 <strong>+</strong>，选择 <strong>App Store</strong>，点击 <strong>Continue</strong>。</li>
+<li>选择 <strong>App ID</strong>，点击 <strong>Continue</strong>。</li>
+<li>选择 <strong>iOS Distribution / Apple Distribution</strong> 发布证书，点击 <strong>Continue</strong>。</li>
+<li>输入描述文件名称，点击 <strong>Generate</strong> → <strong>Download</strong>。</li>
+</ol>
+<h3>8.3 安装描述文件</h3>
+<ul>
+<li>双击 <code>.mobileprovision</code> 文件，系统会自动安装到 Xcode。</li>
+<li>HBuilderX 云打包时，需在打包界面分别上传 <strong>开发/发布证书（.p12）</strong> 和对应 <strong>描述文件（.mobileprovision）</strong>。</li>
+</ul>
+<hr>
+<h2>九、导出 P12 证书</h2>
+<p>P12 格式证书包含公钥和私钥，用于 HBuilderX 云打包、Unity 等第三方打包工具进行代码签名。</p>
+<ol>
+<li>在钥匙串访问中找到已安装的证书（Apple Development 或 Apple Distribution）。</li>
+<li>右键点击证书 → <strong>导出「Apple Development: 姓名 (邮箱)」</strong>。</li>
+<li>文件格式选择 <strong>个人信息交换 (.p12)</strong>，选择保存路径。</li>
+<li>设置 <strong>证书密码</strong>（打包签名时需要，请务必牢记）。</li>
+<li>输入 Mac 系统密码，完成导出。</li>
+</ol>
+<blockquote>
+<p><strong>重要</strong>：P12 证书包含私钥，请妥善保管，切勿分享给他人或提交到公开仓库。</p>
+</blockquote>
+<hr>
+<h2>十、配置 UniApp 项目</h2>
+<p>在 HBuilderX 中打开项目，编辑 <code>manifest.json</code> → <strong>App 模块配置</strong> / <strong>App 常用其他设置</strong>，确保填写：</p>
+<ul>
+<li><strong>应用名称</strong></li>
+<li><strong>包名（Bundle ID）</strong>：与 Apple Developer 中创建的 App ID 完全一致，如 <code>com.companyname.appname</code></li>
+<li><strong>版本号（versionCode）</strong> 与 <strong>版本名称（versionName）</strong></li>
+<li><strong>权限设置</strong>：相机、相册、定位等按需配置</li>
+</ul>
+<p>修改后保存并重新编译，确认项目在 HBuilderX 模拟器或浏览器中运行正常。</p>
+<hr>
+<h2>十一、HBuilderX 云打包与 Xcode 配置</h2>
+<h3>11.1 HBuilderX 云打包（推荐）</h3>
+<ol>
+<li>在 HBuilderX 中选择 <strong>发行 → 原生 App-云打包 → iOS</strong>。</li>
+<li>上传以下文件：
+<ul>
+<li>开发/发布 <strong>P12 证书</strong> 及证书密码</li>
+<li>对应的 <strong>.mobileprovision 描述文件</strong></li>
+</ul>
+</li>
+<li>选择打包类型（开发包 / 正式包），提交云打包。</li>
+<li>打包完成后下载 <code>.ipa</code> 或 iOS 工程文件。</li>
+</ol>
+<h3>11.2 本地 Xcode 工程（可选）</h3>
+<p>若需本地调试或自定义原生配置：</p>
+<ol>
+<li>通过 HBuilderX 云打包下载 iOS 原生工程，或使用 <strong>发行 → 原生 App-本地打包</strong> 生成工程。</li>
+<li>在 Mac 上用 <strong>Xcode</strong> 打开工程。</li>
+<li>选择项目 → <strong>Signing &#x26; Capabilities</strong>：
+<ul>
+<li>使用 Apple ID 登录并选择 Team。</li>
+<li>配置 Bundle Identifier（与 manifest.json 一致）。</li>
+<li>选择或导入 Provisioning Profile。</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p><strong>简化方式</strong>：Xcode 可开启 <strong>Automatically manage signing</strong>，自动创建证书与描述文件，适合个人开发者快速调试；正式上架仍建议使用手动管理的发布证书。</p>
+</blockquote>
+<hr>
+<h2>十二、测试应用</h2>
+<h3>12.1 模拟器测试</h3>
+<p>在 Xcode 中选择模拟器设备，点击 <strong>Run（▶）</strong> 运行测试。</p>
+<h3>12.2 真机测试</h3>
+<ol>
+<li>用数据线连接 iOS 设备，并在设备上信任此电脑。</li>
+<li>在 Xcode 顶部选择物理设备，点击 <strong>Run</strong>。</li>
+<li>首次安装可能需在设备 <strong>设置 → 通用 → VPN 与设备管理</strong> 中信任开发者证书。</li>
+</ol>
+<h3>12.3 Ad Hoc 内测</h3>
+<p>使用 Ad Hoc 描述文件打包的 <code>.ipa</code>，可通过 TestFlight、蒲公英等分发平台安装到已注册 UDID 的设备上。</p>
+<hr>
+<h2>十三、发布到 App Store</h2>
+<h3>13.1 在 App Store Connect 创建应用</h3>
+<ol>
+<li>登录 <a href="https://appstoreconnect.apple.com/">App Store Connect</a>。</li>
+<li>点击 <strong>我的 App → +</strong>，创建新 App。</li>
+<li>填写应用名称、语言、类别、<strong>隐私政策 URL</strong> 等必填信息。</li>
+</ol>
+<h3>13.2 上传应用包</h3>
+<p><strong>方式一：Xcode Archive（本地工程）</strong></p>
+<ol>
+<li>Xcode 中选择 <strong>Product → Archive</strong>。</li>
+<li>Archive 完成后，点击 <strong>Distribute App</strong>。</li>
+<li>选择 <strong>App Store Connect</strong> 作为发布目标，按向导完成上传。</li>
+</ol>
+<p><strong>方式二：HBuilderX 云打包 + Transporter</strong></p>
+<ol>
+<li>使用 <strong>App Store 发布描述文件</strong> 云打包生成 <code>.ipa</code>。</li>
+<li>通过 Mac 上的 <strong>Transporter</strong> 或 <code>xcrun altool</code> 上传至 App Store Connect。</li>
+</ol>
+<h3>13.3 提交审核</h3>
+<ol>
+<li>在 App Store Connect 中填写应用截图、描述、关键词、分级等信息。</li>
+<li>选择刚上传的构建版本。</li>
+<li>提交审核，等待苹果审核（通常 1–3 个工作日）。</li>
+</ol>
+<p>审核通过后，应用即可在 App Store 上线。</p>
+<hr>
+<h2>十四、常见问题</h2>
+<h3>证书相关</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题</th><th>处理方式</th></tr></thead><tbody><tr><td><strong>证书过期</strong></td><td>证书有效期 1 年，过期前按本文流程重新申请；已上架 App 不受影响，更新版本时需使用新证书</td></tr><tr><td><strong>证书数量超限</strong></td><td>个人账号最多 2 个开发证书、1 个发布证书；删除过期证书可释放名额</td></tr><tr><td><strong>换了新 Mac</strong></td><td>从旧 Mac 导出 P12 证书，在新 Mac 上安装 P12 及对应描述文件</td></tr><tr><td><strong>证书不受信任</strong></td><td>检查系统时间、重新下载 Apple 根证书、确认 CSR 与证书匹配</td></tr><tr><td><strong>P12 密码忘记</strong></td><td>无法恢复，需重新申请证书并重新导出 P12</td></tr></tbody></table>
+<h3>打包与上传</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题</th><th>处理方式</th></tr></thead><tbody><tr><td><strong>Bundle ID 不一致</strong></td><td>确保 manifest.json、App ID、描述文件三者 Bundle ID 完全一致</td></tr><tr><td><strong>描述文件与证书不匹配</strong></td><td>重新生成描述文件，确保选择了正确的证书类型</td></tr><tr><td><strong>上传失败</strong></td><td>更新 Xcode 至最新版，检查网络，确认使用 Distribution 证书 + App Store 描述文件</td></tr><tr><td><strong>云打包失败</strong></td><td>核对 P12 密码、描述文件类型（开发/发布）是否与打包类型一致</td></tr></tbody></table>
+<h3>审核相关</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>问题</th><th>处理方式</th></tr></thead><tbody><tr><td><strong>审核被拒</strong></td><td>查看 App Store Connect 中的拒绝原因，修改后重新提交</td></tr><tr><td><strong>隐私政策缺失</strong></td><td>App Store Connect 必须填写有效的隐私政策 URL</td></tr><tr><td><strong>权限说明不完整</strong></td><td>在 Info.plist 中补充各权限的使用说明（如相机、定位等）</td></tr></tbody></table>
+<h3>推送证书（可选）</h3>
+<p>若应用需要消息推送：</p>
+<ol>
+<li>在 App ID 中勾选 <strong>Push Notifications</strong> 服务。</li>
+<li>在 Certificates 页面申请 <strong>APNs Development iOS</strong> 或 <strong>APNs Distribution iOS</strong>。</li>
+<li>上传 CSR 生成推送证书，导出为 P12 供服务端使用。</li>
+</ol></div></div></div></div><!----><div class="index-aside-footer footer" data-v-81653a7d data-v-fe9cc900><ul class="more-list flex" style="width:100%;gap:10px;" data-v-fe9cc900><li class="item" data-v-fe9cc900><a href="https://www.tigshop.com/forum/user/UserAgreement" rel="noopener noreferrer" target="_blank" data-v-fe9cc900>用户协议</a></li><li class="item" data-v-fe9cc900><a href="https://www.tigshop.com/forum/user/PrivacyPolicy" rel="noopener noreferrer" target="_blank" data-v-fe9cc900>隐私协议</a></li><li class="item" data-v-fe9cc900><a href="https://www.tigshop.com/forum/post/897707824384968261" rel="noopener noreferrer" target="_blank" data-v-fe9cc900>免责声明</a></li><li class="item" data-v-fe9cc900><a href="https://www.tigshop.com/aboutus" rel="noopener noreferrer" target="_blank" data-v-fe9cc900>关于我们</a></li></ul><ul class="more-list" style="width:100%;" data-v-fe9cc900><li class="item" data-v-fe9cc900><span data-v-fe9cc900>举报邮箱：<a href="mailto:feedback@tigshop.com" data-v-fe9cc900>feedback@tigshop.com</a></span></li></ul><ul class="more-list" data-v-fe9cc900><li class="item" data-v-fe9cc900><span data-v-fe9cc900>座机电话： <a href="tel:400-888-2700" data-v-fe9cc900>400-888-2700</a></span></li></ul><ul class="more-list" data-v-fe9cc900><li class="item" data-v-fe9cc900><a href="https://beian.miit.gov.cn" rel="nofollow" target="_blank" class="jj-link" data-v-fe9cc900>赣ICP备：2024031997号-2</a></li></ul><ul class="more-list" data-v-fe9cc900><li class="item" data-v-fe9cc900><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=36010902001041" rel="nofollow" target="_blank" class="jj-link" data-v-fe9cc900><img alt="police" src="../../../oss.tigshop.com/official/2025/img/police.png" style="vertical-align:middle;width:20px;height:20px;" data-v-fe9cc900> 赣公网安备36010902001041号</a></li></ul><ul class="more-list" data-v-fe9cc900><li class="item" data-v-fe9cc900><span data-v-fe9cc900>©2024 Tigshop 佰商科技（集团）</span></li></ul></div></div><div class="wrapper-head" data-v-81653a7d><div class="title-bar" data-v-81653a7d><div class="title" data-v-81653a7d><span class="text" data-v-81653a7d>iOS APP 发布与证书申请指南</span><div class="edit-wrap" data-v-81653a7d><span data-v-81653a7d></span></div></div><div class="search-wrap" data-v-81653a7d><div class="search-form" data-v-81653a7d><div class="search-input" data-v-81653a7d>请输入搜索内容</div><div class="seach-icon-container" data-v-81653a7d><svg class="icon icon-search search-icon search-icon" width="16" height="16" data-v-81653a7d><use xlink:href="#icon-search"></use></svg></div></div></div><div class="left-menu" data-v-81653a7d><a href="https://www.tigshop.com/" class="item" data-v-81653a7d>官网首页</a><a href="https://www.tigshop.com/course" class="item" data-v-81653a7d>文档中心</a><a href="https://www.tigshop.com/forum" class="item" data-v-81653a7d>官方社区</a></div></div></div><div class="side-panel" data-v-81653a7d><div class="ne-toc-pin" data-v-81653a7d><div class="ne-toc-pin-text" data-v-81653a7d>大纲</div></div><div class="ne-toc-content" data-v-81653a7d><!--[--><!--[--><div class="active h2-class depth-0 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>目录</div></div><!--]--><!--[--><div class="h2-class depth-1 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>一、前置准备</div></div><!--]--><!--[--><div class="h2-class depth-2 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>二、证书类型说明</div></div><!--]--><!--[--><div class="h2-class depth-3 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>三、注册 Apple 开发者账号</div></div><!--]--><!--[--><div class="h2-class depth-4 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>四、生成 CSR 证书签名请求</div></div><!--]--><!--[--><div class="h3-class depth-5 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>4.1 打开钥匙串访问</div></div><!--]--><!--[--><div class="h3-class depth-6 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>4.2 创建 CSR 文件</div></div><!--]--><!--[--><div class="h2-class depth-7 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>五、创建 App ID</div></div><!--]--><!--[--><div class="h3-class depth-8 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>5.1 进入标识符管理</div></div><!--]--><!--[--><div class="h3-class depth-9 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>5.2 填写 App ID 信息</div></div><!--]--><!--[--><div class="h2-class depth-10 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>六、申请开发与发布证书</div></div><!--]--><!--[--><div class="h3-class depth-11 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>6.1 登录开发者平台</div></div><!--]--><!--[--><div class="h3-class depth-12 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>6.2 申请开发证书（Apple Development）</div></div><!--]--><!--[--><div class="h3-class depth-13 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>6.3 申请发布证书（Apple Distribution）</div></div><!--]--><!--[--><div class="h3-class depth-14 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>6.4 安装证书到钥匙串</div></div><!--]--><!--[--><div class="h2-class depth-15 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>七、添加调试设备</div></div><!--]--><!--[--><div class="h2-class depth-16 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>八、创建描述文件（Provisioning Profile）</div></div><!--]--><!--[--><div class="h3-class depth-17 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>8.1 开发描述文件（Development）</div></div><!--]--><!--[--><div class="h3-class depth-18 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>8.2 发布描述文件（App Store）</div></div><!--]--><!--[--><div class="h3-class depth-19 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>8.3 安装描述文件</div></div><!--]--><!--[--><div class="h2-class depth-20 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>九、导出 P12 证书</div></div><!--]--><!--[--><div class="h2-class depth-21 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>十、配置 UniApp 项目</div></div><!--]--><!--[--><div class="h2-class depth-22 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>十一、HBuilderX 云打包与 Xcode 配置</div></div><!--]--><!--[--><div class="h3-class depth-23 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>11.1 HBuilderX 云打包（推荐）</div></div><!--]--><!--[--><div class="h3-class depth-24 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>11.2 本地 Xcode 工程（可选）</div></div><!--]--><!--[--><div class="h2-class depth-25 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>十二、测试应用</div></div><!--]--><!--[--><div class="h3-class depth-26 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>12.1 模拟器测试</div></div><!--]--><!--[--><div class="h3-class depth-27 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>12.2 真机测试</div></div><!--]--><!--[--><div class="h3-class depth-28 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>12.3 Ad Hoc 内测</div></div><!--]--><!--[--><div class="h2-class depth-29 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>十三、发布到 App Store</div></div><!--]--><!--[--><div class="h3-class depth-30 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>13.1 在 App Store Connect 创建应用</div></div><!--]--><!--[--><div class="h3-class depth-31 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>13.2 上传应用包</div></div><!--]--><!--[--><div class="h3-class depth-32 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>13.3 提交审核</div></div><!--]--><!--[--><div class="h2-class depth-33 tagName-h2 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>十四、常见问题</div></div><!--]--><!--[--><div class="h3-class depth-34 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>证书相关</div></div><!--]--><!--[--><div class="h3-class depth-35 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>打包与上传</div></div><!--]--><!--[--><div class="h3-class depth-36 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>审核相关</div></div><!--]--><!--[--><div class="h3-class depth-37 tagName-h3 ne-toc-item" data-v-81653a7d><div class="ne-toc-item-text" data-v-81653a7d>推送证书（可选）</div></div><!--]--><!--]--></div></div></div></div></div><span data-v-81653a7d></span><!--]--><div><!--teleport start--><div class="el-overlay el-modal-dialog" style="z-index:2001;display:none;"><!--[--><div role="dialog" aria-modal="true" aria-labelledby="el-id-1024-0" aria-describedby="el-id-1024-1" class="el-overlay-dialog" style="display:flex;"><!--[--><!--]--></div><!--]--></div><!--teleport end--><!----><!----></div><!--teleport start--><!--teleport end--><!--]--></div></div><div id="teleports"></div><script>window.__NUXT__={};window.__NUXT__.config={public:{i18n:{baseUrl:"https://www.tigshop.com",defaultLocale:"zh",rootRedirect:"",redirectStatusCode:302,skipSettingLocaleOnNavigate:false,locales:[{code:"zh",language:"zh-CN",name:"中文",dir:"ltr"},{code:"en",language:"en-US",name:"English",dir:"ltr"}],detectBrowserLanguage:{alwaysRedirect:false,cookieCrossOrigin:false,cookieDomain:"",cookieKey:"i18n_lang",cookieSecure:false,fallbackLocale:"",redirectOn:"root",useCookie:true},experimental:{localeDetector:"",typedPages:true,typedOptionsAndMessages:false,alternateLinkCanonicalQueries:true,devCache:false,cacheLifetime:"",stripMessagesPayload:false,preload:false,strictSeo:false,nitroContextDetection:true,httpCacheDuration:31536000,compactRoutes:false,prerenderMessages:false},domainLocales:{zh:{domain:""},en:{domain:""}}}},app:{baseURL:"/",buildId:"e06b67ed-dfd5-4768-a223-e76669d27302",buildAssetsDir:"/_nuxt/",cdnURL:""}}</script>
+<script type="application/json" data-nuxt-data="nuxt-app" data-ssr="true" id="__NUXT_DATA__">[["ShallowReactive",1],{"data":2,"state":367,"once":380,"_errors":381,"serverRendered":372,"path":383,"pinia":384},["ShallowReactive",3],{"$fjh6cjdHt8e_X9F5rm9-6ggZpF4jT1IqLu30EvkXJuqw":4,"$fe62bhkjg0W0ODbjPf-nDMyD4c6VDv9bTFkZpI99wnmw":116,"$ftsFVEcFh9dKXCQDM4cG8OHos2AYdCNRXc7x-pg04R6c":128,"course-cat-tigshopkf":326,"$fpzxftl_orUTgVLtLiGcooZDTwd1ucX2aIHt7g9MDdoc":327,"course-article-717213675088302703":366},{"code":5,"msg":6,"data":7},0,"ok",{"filter_result":8,"errcode":5,"message":14},[9,56,86],{"article_category_id":10,"article_category_name":11,"parent_id":12,"category_sn":13,"category_pic":14,"children":15},186,"场景解决方案",51,"cjjj","",[16,31,36,41,46,51],{"article_category_id":17,"article_category_name":18,"parent_id":10,"category_sn":19,"category_pic":14,"children":20},194,"会员零售电商","shop",[21,26],{"article_category_id":22,"article_category_name":23,"parent_id":17,"category_sn":24,"category_pic":14,"children":25},126,"基本商品体系","goods",[],{"article_category_id":27,"article_category_name":28,"parent_id":17,"category_sn":29,"category_pic":14,"children":30},179,"基本财务体系","financial",[],{"article_category_id":32,"article_category_name":33,"parent_id":10,"category_sn":34,"category_pic":14,"children":35},53,"多商家入驻平台","merchant",[],{"article_category_id":37,"article_category_name":38,"parent_id":10,"category_sn":39,"category_pic":14,"children":40},122,"企业大宗批量采销","Wholesale",[],{"article_category_id":42,"article_category_name":43,"parent_id":10,"category_sn":44,"category_pic":14,"children":45},121,"供应链分销电商","Supplier",[],{"article_category_id":47,"article_category_name":48,"parent_id":10,"category_sn":49,"category_pic":14,"children":50},120,"同城连锁加盟门店","Store",[],{"article_category_id":52,"article_category_name":53,"parent_id":10,"category_sn":54,"category_pic":14,"children":55},61,"全球跨境出海商城","overseas",[],{"article_category_id":57,"article_category_name":58,"parent_id":12,"category_sn":59,"category_pic":14,"children":60},187,"行业解决方案","hyjj",[61,66,71,76,81],{"article_category_id":62,"article_category_name":63,"parent_id":57,"category_sn":64,"category_pic":14,"children":65},189,"生鲜百货","sxbh",[],{"article_category_id":67,"article_category_name":68,"parent_id":57,"category_sn":69,"category_pic":14,"children":70},190,"母婴亲子","myqz",[],{"article_category_id":72,"article_category_name":73,"parent_id":57,"category_sn":74,"category_pic":14,"children":75},191,"汽车养护","qcyh",[],{"article_category_id":77,"article_category_name":78,"parent_id":57,"category_sn":79,"category_pic":14,"children":80},192,"蛋糕烘焙","dghb",[],{"article_category_id":82,"article_category_name":83,"parent_id":57,"category_sn":84,"category_pic":14,"children":85},193,"萌宠好物","mchw",[],{"article_category_id":87,"article_category_name":88,"parent_id":12,"category_sn":89,"category_pic":14,"children":90},188,"营销解决方案","yxjj",[91,96,101,106,111],{"article_category_id":92,"article_category_name":93,"parent_id":87,"category_sn":94,"category_pic":14,"children":95},55,"营销活动","marketing",[],{"article_category_id":97,"article_category_name":98,"parent_id":87,"category_sn":99,"category_pic":14,"children":100},123,"装修体系","Renovation",[],{"article_category_id":102,"article_category_name":103,"parent_id":87,"category_sn":104,"category_pic":14,"children":105},124,"会员体系","Member",[],{"article_category_id":107,"article_category_name":108,"parent_id":87,"category_sn":109,"category_pic":14,"children":110},176,"直播板块","live",[],{"article_category_id":112,"article_category_name":113,"parent_id":87,"category_sn":114,"category_pic":14,"children":115},54,"分销系统","salesman",[],{"code":5,"msg":6,"data":117},{"shop_name":118,"shop_title":119,"shop_title_suffix":120,"shop_logo":121,"shop_keywords":122,"shop_desc":123,"storage_url":124,"dollar_sign":125,"dollar_sign_cn":126,"kefu_workwx_id":127,"errcode":5,"message":14},"Tigshop","Tigshop - 领先的企业级开源商城系统","Tigshop 领先的企业级开源商城系统","img\u002Fgallery\u002F202404\u002F1713598967OT3Pc9o6dvgxav6z0W.png","Tigshop,开源商城系统,Java商城系统,PHP商城系统,多商户商城,跨境商城","Tigshop是一套免费的100%开源商城系统，基于tp8、vue3、ts，支持b2b2c商家入驻、分销系统、跨境电商、信创商城系统解决方案，支持多商户、跨境多语言、S2B2C供应链商城、B2B2B批发商城、多门店O2O商城系统","https:\u002F\u002Foss.tigshop.com\u002F","¥","元","https:\u002F\u002Fwork.weixin.qq.com\u002Fkfid\u002Fkfc7baa85f40f238fe1",{"code":5,"msg":6,"data":129},{"filter_result":130,"errcode":5,"message":14},{"article_category_id":131,"article_category_name":132,"parent_id":5,"category_sn":133,"category_pic":134,"articles":135,"children":136},13,"Tigshop 开发文档","tigshopkf","official\u002Fimg\u002Fgallery\u002F202601\u002F1768188679De4BfbNH9XZYd0jjtq.png",[],[137,156,160,174,203,244,276,302],{"article_category_id":138,"article_category_name":139,"parent_id":131,"category_sn":14,"category_pic":14,"articles":140},39,"系统结构",[141,146,151],{"article_id":142,"article_title":143,"add_time":144,"article_sn":145},352,"数据结构（一）","2024-07-18 14:22:16","797212837367142958",{"article_id":147,"article_title":148,"add_time":149,"article_sn":150},372,"数据结构（二）","2024-07-19 15:38:14","877213746948674102",{"article_id":152,"article_title":153,"add_time":154,"article_sn":155},373,"数据结构（三）","2024-07-19 15:39:20","307213747602711911",{"article_category_id":157,"article_category_name":158,"parent_id":131,"category_sn":14,"category_pic":14,"articles":159},46,"技术分享",[],{"article_category_id":161,"article_category_name":162,"parent_id":131,"category_sn":14,"category_pic":14,"articles":163},45,"开发环境部署常见问题",[164,169],{"article_id":165,"article_title":166,"add_time":167,"article_sn":168},411,"Node.js 安装","2024-09-12 14:27:47","757261224672535953",{"article_id":170,"article_title":171,"add_time":172,"article_sn":173},412,"vue3+vite 安装配置","2024-12-23 10:30:39","167261263592747767",{"article_category_id":175,"article_category_name":176,"parent_id":131,"category_sn":14,"category_pic":14,"articles":177},43,"前端PC开发",[178,183,188,193,198],{"article_id":179,"article_title":180,"add_time":181,"article_sn":182},369,"目录结构","2024-07-19 13:40:20","507213676200552434",{"article_id":184,"article_title":185,"add_time":186,"article_sn":187},370,"开发规范","2024-07-19 13:40:45","697213676452655724",{"article_id":189,"article_title":190,"add_time":191,"article_sn":192},371,"pc发布CSR（客户端渲染）","2024-07-19 13:41:41","287213677012607184",{"article_id":194,"article_title":195,"add_time":196,"article_sn":197},651,"pc发布SSR（服务端渲染）","2025-01-09 13:13:35","877363996159603211",{"article_id":199,"article_title":200,"add_time":201,"article_sn":202},721,"开发配置","2025-02-20 10:33:42","317400188229032892",{"article_category_id":204,"article_category_name":205,"parent_id":131,"category_sn":14,"category_pic":14,"articles":206},42,"前端Uniapp开发",[207,211,215,219,224,229,234,239],{"article_id":208,"article_title":180,"add_time":209,"article_sn":210},361,"2024-07-19 13:35:42","477213673421561663",{"article_id":212,"article_title":185,"add_time":213,"article_sn":214},362,"2024-07-19 13:35:57","657213673573404508",{"article_id":216,"article_title":200,"add_time":217,"article_sn":218},364,"2024-07-19 13:37:23","327213674433314817",{"article_id":220,"article_title":221,"add_time":222,"article_sn":223},365,"H5\u002F公众号发布","2024-07-19 13:37:58","727213674782344133",{"article_id":225,"article_title":226,"add_time":227,"article_sn":228},366,"小程序发布","2024-07-19 13:38:16","697213674960479379",{"article_id":230,"article_title":231,"add_time":232,"article_sn":233},367,"iOS APP 发布与证书申请指南","2024-07-19 13:38:28","717213675088302703",{"article_id":235,"article_title":236,"add_time":237,"article_sn":238},368,"Android APP发布","2024-07-19 13:39:00","667213675408149654",{"article_id":240,"article_title":241,"add_time":242,"article_sn":243},875,"ios 真机调试配置","2025-05-13 10:56:19","657471049790743391",{"article_category_id":245,"article_category_name":246,"parent_id":131,"category_sn":14,"category_pic":14,"articles":247},41,"前端Admin开发",[248,253,257,261,266,271],{"article_id":249,"article_title":250,"add_time":251,"article_sn":252},618,"更换登录地址\u002F绑定二级域名","2024-12-27 10:19:40","167237059006994137",{"article_id":254,"article_title":180,"add_time":255,"article_sn":256},357,"2024-07-19 13:20:39","547213664391964144",{"article_id":258,"article_title":185,"add_time":259,"article_sn":260},358,"2024-07-19 13:20:56","217213664567389362",{"article_id":262,"article_title":263,"add_time":264,"article_sn":265},359,"配置和发布","2024-07-19 13:34:33","277213672739792148",{"article_id":267,"article_title":268,"add_time":269,"article_sn":270},360,"新增目录和权限（旧）","2024-07-19 13:35:12","417213673122473850",{"article_id":272,"article_title":273,"add_time":274,"article_sn":275},940,"新增目录和权限（新）","2025-06-18 09:20:03","537502096030002633",{"article_category_id":277,"article_category_name":278,"parent_id":131,"category_sn":14,"category_pic":14,"articles":279},52,"JAVA后端API开发",[280,284,288,293,297],{"article_id":281,"article_title":180,"add_time":282,"article_sn":283},812,"2025-04-15 16:46:25","407447067852026921",{"article_id":285,"article_title":185,"add_time":286,"article_sn":287},813,"2025-04-15 17:26:34","847447091942954718",{"article_id":289,"article_title":290,"add_time":291,"article_sn":292},814,"接口文档","2025-04-15 17:33:27","247447096075248424",{"article_id":294,"article_title":200,"add_time":295,"article_sn":296},815,"2025-04-15 17:39:06","637447099467431135",{"article_id":298,"article_title":299,"add_time":300,"article_sn":301},816,"新增业务","2025-04-15 17:42:47","467447101670876567",{"article_category_id":303,"article_category_name":304,"parent_id":131,"category_sn":14,"category_pic":14,"articles":305},40,"PHP后端API开发",[306,310,314,318,322],{"article_id":307,"article_title":180,"add_time":308,"article_sn":309},353,"2024-07-18 14:24:12","357212838522365910",{"article_id":311,"article_title":185,"add_time":312,"article_sn":313},354,"2024-07-18 14:24:29","817212838691193165",{"article_id":315,"article_title":299,"add_time":316,"article_sn":317},355,"2024-07-18 14:40:59","387212848599237112",{"article_id":319,"article_title":200,"add_time":320,"article_sn":321},356,"2024-07-18 14:41:51","487212849114996514",{"article_id":323,"article_title":290,"add_time":324,"article_sn":325},409,"2024-09-11 17:59:03","247260487438974597",["Reactive",129],{"code":5,"msg":6,"data":328},{"item":329,"errcode":5,"message":14},{"article_id":230,"article_title":231,"article_category_id":204,"user_id":330,"article_type":331,"content":332,"description":333,"keywords":14,"is_show":331,"add_time":232,"is_hot":5,"is_top":5,"click_count":334,"article_image":335,"ad_image":14,"vote_num":336,"last_update_time":337,"status":338,"article_sn":233,"sort_order":5,"draft_data":339,"is_delete":5,"audit_remark":341,"is_good":5,"is_aside_ad":5,"is_comment":331,"article_category_name":205,"is_course":331,"tag":342,"user":343,"articleProductTag":357,"collection_count":5,"comment_count":5,"next_pre_article":358,"category_sn":133,"is_locked":352,"related_products":361,"jump_type":362,"article_product_tags":363},34,1,"## 目录\n\n1. [前置准备](#一前置准备)\n2. [证书类型说明](#二证书类型说明)\n3. [注册 Apple 开发者账号](#三注册-apple-开发者账号)\n4. [生成 CSR 证书签名请求](#四生成-csr-证书签名请求)\n5. [创建 App ID](#五创建-app-id)\n6. [申请开发与发布证书](#六申请开发与发布证书)\n7. [添加调试设备](#七添加调试设备)\n8. [创建描述文件（Provisioning Profile）](#八创建描述文件provisioning-profile)\n9. [导出 P12 证书](#九导出-p12-证书)\n10. [配置 UniApp 项目](#十配置-uniapp-项目)\n11. [HBuilderX 云打包与 Xcode 配置](#十一hbuilderx-云打包与-xcode-配置)\n12. [测试应用](#十二测试应用)\n13. [发布到 App Store](#十三发布到-app-store)\n14. [常见问题](#十四常见问题)\n\n---\n\n## 一、前置准备\n\n发布 iOS 应用需要以下环境与账号：\n\n| 项目 | 说明 |\n|------|------|\n| **Apple 开发者账号** | 已加入 Apple Developer Program（个人\u002F公司 **99 美元\u002F年**，企业 **299 美元\u002F年**） |\n| **Mac 电脑** | 必须使用 macOS 系统（生成 CSR、导出 P12、Xcode 打包均依赖 Mac） |\n| **Xcode** | 安装最新版 Xcode |\n| **UniApp 项目** | 确保项目在 HBuilderX 中可正常运行 |\n| **iOS 设备**（可选） | 用于真机调试与测试 |\n\n> **说明**：若已通过第三方工具或旧 Mac 申请过 P12 证书，可在 Windows 等非 Mac 环境使用已有证书进行云打包；但首次申请证书仍建议在 Mac 上完成。\n\n---\n\n## 二、证书类型说明\n\n| 证书类型 | 用途 | 有效期 | 数量限制 |\n|---------|------|--------|----------|\n| **Apple Development**（开发证书） | 真机调试、开发测试 | 1 年 | 每个账号最多 2 个 |\n| **Apple Distribution**（发布证书） | App Store 上架、Ad Hoc 内测分发 | 1 年 | 每个团队最多 1 个 |\n| **APNs Development** | 开发环境推送通知 | 1 年 | 每个 App ID 1 个 |\n| **APNs Distribution** | 生产环境推送通知 | 1 年 | 每个 App ID 1 个 |\n\n**描述文件（.mobileprovision）类型：**\n\n| 类型 | 用途 |\n|------|------|\n| **iOS App Development** | 开发调试，需绑定测试设备 UDID |\n| **Ad Hoc** | 内测分发，仅描述文件内包含 UDID 的设备可安装 |\n| **App Store** | 上架 App Store 的正式包 |\n\n---\n\n## 三、注册 Apple 开发者账号\n\n若尚未开通开发者账号，按以下步骤注册：\n\n1. 使用有效的 **Apple ID** 登录 [Apple Developer](https:\u002F\u002Fdeveloper.apple.com\u002F)。\n2. 点击 **Join the Apple Developer Program**。\n3. 选择账号类型：\n   - **个人账号**：99 美元\u002F年，适用于独立开发者，可上架 App Store。\n   - **公司\u002F组织账号**：99 美元\u002F年，需提供 D-U-N-S 编号，苹果可能电话核实。\n   - **企业账号**：299 美元\u002F年，用于内部分发，不可上架 App Store。\n4. 填写资料并支付年费，审核通过后账号激活。\n\n---\n\n## 四、生成 CSR 证书签名请求\n\nCSR（Certificate Signing Request）是所有证书申请的第一步，用于生成公钥和私钥对。\n\n\n\n\n### 4.1 打开钥匙串访问\n\n在 Mac 上打开 **钥匙串访问**（Launchpad → 其他 → 钥匙串访问）。\n\n### 4.2 创建 CSR 文件\n\n1. 顶部菜单选择：**钥匙串访问 → 证书助理 → 从证书颁发机构请求证书...**\n\n![image.png](https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781081676eIznhgJPYhnAjnpNdE.png)\n\n2. 在「证书信息」窗口中填写：\n   - **用户电子邮件地址**：开发者账号邮箱\n   - **常用名称**：姓名或公司名称\n   - **请求是**：选择 **存储到磁盘**\n   - 不要勾选「让我指定密钥对信息」\n  \n  \n![image.png](https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781081703QaEcIPEcArSe4fLjcp.png)\n\n\n![image.png](https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781081728TDSYGFEY2wUTeci6kp.png)\n\n3. 点击 **继续**，选择保存位置（建议桌面）。\n5. 文件名保持默认 `CertificateSigningRequest.certSigningRequest`，点击 **存储** → **完成**。\n\n生成成功后，在钥匙串访问的 **密钥** 分类中会出现新的公钥和私钥对。**请妥善保管私钥**，后续导出 P12 时需要用到。\n\n---\n\n## 五、创建 App ID\n\n每个 iOS 应用都需要唯一的 **App ID（Bundle ID）**，且须与 UniApp 项目 `manifest.json` 中的包名一致。\n\n### 5.1 进入标识符管理\n\n1. 登录 [Apple Developer](https:\u002F\u002Fdeveloper.apple.com\u002Faccount\u002F)。\n2. 左侧选择 **Certificates, Identifiers & Profiles**。\n3. 选择 **Identifiers**，点击右上角 **+**。\n\n### 5.2 填写 App ID 信息\n\n1. 标识类型选择 **App IDs**，点击 **Continue**。\n2. 平台选择 **iOS, tvOS, watchOS**。\n3. **Bundle ID** 选择 **Explicit（明确的）**。\n4. **Description**：填写应用描述。\n5. **Bundle ID**：填写唯一标识，建议反域名格式，例如：\n   - `io.dcloud.hellouniapp`\n   - `com.companyname.appname`\n6. 根据需求勾选服务（如 **Push Notifications** 推送、iCloud 等）。\n7. 点击 **Continue** → **Register** 完成创建。\n\n> 若 App ID 已存在，可跳过本节，直接进入证书申请。\n\n---\n\n## 六、申请开发与发布证书\n\n### 6.1 登录开发者平台\n1. 打开浏览器访问 Apple Developer 官方网站\n2. 使用你的开发者账号登录（需开启双重认证）\n3. 点击左侧导航栏的 Certificates, IDs & Profiles 进入证书管理中心\n\n\n![11企业微信截图_7276076e-b3d5-4b2d-bac7-d6abaa0018d1.jpg](https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781171301lXkmPjA28SHuTSRYeT.jpg)\n\n\n\n![image.png](https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781081945KqUBjsrbU3twIJCHgX.png)\n\n\n### 6.2 申请开发证书（Apple Development）\n1. 用于将应用安装到真机进行调试测试。\n2. 在左侧选择 Certificates，然后点击右上角的 + 号创建新证书\n3. 在 \"Create a New Certificate\" 页面，选择 Apple Development，点击 \"Continue\"\n4. 在 \"Upload a Certificate Signing Request\" 页面，点击 \"Choose File\"\n5. 选择第一步生成的CertificateSigningRequest.certSigningRequest文件\n6. 点击 \"Continue\"，苹果服务器将自动生成证书\n7. 证书生成成功后，点击 Download 下载证书文件（development.cer）\n\n\n\n![image.png](https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781081952B0jxtnTPPHDvAUDbF9.png)\n\n\n\n![33企业微信截图_4259d736-5a6e-4a1a-a06a-db0103b06ee2.jpg](https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781171281iymF7iLraBEVKSzfeX.jpg)\n\n### 6.3 申请发布证书（Apple Distribution）\n\n1. 用于将应用上架到 App Store 或进行 Ad Hoc 企业内测分发，申请流程与开发证书完全相同：\n2. 回到 Certificates 页面，再次点击右上角的 + 号\n3. 选择 Apple Distribution，点击 \"Continue\"\n4. 上传同一个 CSR 文件（无需重新生成），点击 \"Continue\"\n5. 下载生成的发布证书（distribution.cer）\n6. 重要提示：每个团队只能有一个有效的 Apple Distribution 证书。如果提示 \"证书数量超过限制\"，请先删除过期或不再使用的旧证书（删除旧证书不会影响已上架应用的正常运行）\n\n\n### 6.4 安装证书到钥匙串\n\n1. 在钥匙串访问中选择 **登录** 钥匙串 → **证书** 分类。\n2. 确认证书已安装且显示为「此证书已被此账户信任」。\n\n若证书显示「不受信任」，请检查系统日期时间是否正确，或重新下载 Apple 根证书。\n\n---\n\n## 七、添加调试设备\n\n开发描述文件和 Ad Hoc 描述文件需要绑定测试设备的 **UDID**。\n\n1. 在证书管理页面选择 **Devices**，点击 **+**。\n2. 填写 **设备名称** 和 **UDID**。\n3. 点击 **Continue** 完成添加。\n\n**获取设备 UDID 的方法：**\n\n- **Xcode**：连接设备 → Window → Devices and Simulators → 选中设备 → 复制 Identifier。\n- **Finder**（macOS Catalina 及以上）：连接设备 → 在 Finder 侧边栏选中设备 → 点击设备信息区域可显示 UDID。\n- **设置 App**：部分第三方工具或 TestFlight 也可获取。\n\n> 旧版文档中通过 iTunes 获取 UDID 的方式已不适用，请使用上述方法。\n\n---\n\n## 八、创建描述文件（Provisioning Profile）\n\n描述文件将 **App ID、证书和设备** 绑定在一起，是真机调试和应用分发必不可少的文件。\n\n### 8.1 开发描述文件（Development）\n\n1. 左侧选择 **Profiles**，点击 **+**。\n2. 选择 **iOS App Development**，点击 **Continue**。\n3. 选择已创建的 **App ID**，点击 **Continue**。\n4. 选择需要绑定的 **开发证书**（建议勾选 Select All），点击 **Continue**。\n5. 选择授权调试的 **设备**（建议勾选 Select All），点击 **Continue**。\n6. 输入描述文件名称，点击 **Generate**。\n7. 点击 **Download** 下载 `.mobileprovision` 文件。\n\n### 8.2 发布描述文件（App Store）\n\n1. 点击 **+**，选择 **App Store**，点击 **Continue**。\n2. 选择 **App ID**，点击 **Continue**。\n3. 选择 **iOS Distribution \u002F Apple Distribution** 发布证书，点击 **Continue**。\n4. 输入描述文件名称，点击 **Generate** → **Download**。\n\n### 8.3 安装描述文件\n\n- 双击 `.mobileprovision` 文件，系统会自动安装到 Xcode。\n- HBuilderX 云打包时，需在打包界面分别上传 **开发\u002F发布证书（.p12）** 和对应 **描述文件（.mobileprovision）**。\n\n---\n\n## 九、导出 P12 证书\n\nP12 格式证书包含公钥和私钥，用于 HBuilderX 云打包、Unity 等第三方打包工具进行代码签名。\n\n1. 在钥匙串访问中找到已安装的证书（Apple Development 或 Apple Distribution）。\n2. 右键点击证书 → **导出「Apple Development: 姓名 (邮箱)」**。\n3. 文件格式选择 **个人信息交换 (.p12)**，选择保存路径。\n4. 设置 **证书密码**（打包签名时需要，请务必牢记）。\n5. 输入 Mac 系统密码，完成导出。\n\n> **重要**：P12 证书包含私钥，请妥善保管，切勿分享给他人或提交到公开仓库。\n\n---\n\n## 十、配置 UniApp 项目\n\n在 HBuilderX 中打开项目，编辑 `manifest.json` → **App 模块配置** \u002F **App 常用其他设置**，确保填写：\n\n- **应用名称**\n- **包名（Bundle ID）**：与 Apple Developer 中创建的 App ID 完全一致，如 `com.companyname.appname`\n- **版本号（versionCode）** 与 **版本名称（versionName）**\n- **权限设置**：相机、相册、定位等按需配置\n\n修改后保存并重新编译，确认项目在 HBuilderX 模拟器或浏览器中运行正常。\n\n---\n\n## 十一、HBuilderX 云打包与 Xcode 配置\n\n### 11.1 HBuilderX 云打包（推荐）\n\n1. 在 HBuilderX 中选择 **发行 → 原生 App-云打包 → iOS**。\n2. 上传以下文件：\n   - 开发\u002F发布 **P12 证书** 及证书密码\n   - 对应的 **.mobileprovision 描述文件**\n3. 选择打包类型（开发包 \u002F 正式包），提交云打包。\n4. 打包完成后下载 `.ipa` 或 iOS 工程文件。\n\n### 11.2 本地 Xcode 工程（可选）\n\n若需本地调试或自定义原生配置：\n\n1. 通过 HBuilderX 云打包下载 iOS 原生工程，或使用 **发行 → 原生 App-本地打包** 生成工程。\n2. 在 Mac 上用 **Xcode** 打开工程。\n3. 选择项目 → **Signing & Capabilities**：\n   - 使用 Apple ID 登录并选择 Team。\n   - 配置 Bundle Identifier（与 manifest.json 一致）。\n   - 选择或导入 Provisioning Profile。\n\n> **简化方式**：Xcode 可开启 **Automatically manage signing**，自动创建证书与描述文件，适合个人开发者快速调试；正式上架仍建议使用手动管理的发布证书。\n\n---\n\n## 十二、测试应用\n\n### 12.1 模拟器测试\n\n在 Xcode 中选择模拟器设备，点击 **Run（▶）** 运行测试。\n\n### 12.2 真机测试\n\n1. 用数据线连接 iOS 设备，并在设备上信任此电脑。\n2. 在 Xcode 顶部选择物理设备，点击 **Run**。\n3. 首次安装可能需在设备 **设置 → 通用 → VPN 与设备管理** 中信任开发者证书。\n\n### 12.3 Ad Hoc 内测\n\n使用 Ad Hoc 描述文件打包的 `.ipa`，可通过 TestFlight、蒲公英等分发平台安装到已注册 UDID 的设备上。\n\n---\n\n## 十三、发布到 App Store\n\n### 13.1 在 App Store Connect 创建应用\n\n1. 登录 [App Store Connect](https:\u002F\u002Fappstoreconnect.apple.com\u002F)。\n2. 点击 **我的 App → +**，创建新 App。\n3. 填写应用名称、语言、类别、**隐私政策 URL** 等必填信息。\n\n### 13.2 上传应用包\n\n**方式一：Xcode Archive（本地工程）**\n\n1. Xcode 中选择 **Product → Archive**。\n2. Archive 完成后，点击 **Distribute App**。\n3. 选择 **App Store Connect** 作为发布目标，按向导完成上传。\n\n**方式二：HBuilderX 云打包 + Transporter**\n\n1. 使用 **App Store 发布描述文件** 云打包生成 `.ipa`。\n2. 通过 Mac 上的 **Transporter** 或 `xcrun altool` 上传至 App Store Connect。\n\n### 13.3 提交审核\n\n1. 在 App Store Connect 中填写应用截图、描述、关键词、分级等信息。\n2. 选择刚上传的构建版本。\n3. 提交审核，等待苹果审核（通常 1–3 个工作日）。\n\n审核通过后，应用即可在 App Store 上线。\n\n---\n\n## 十四、常见问题\n\n### 证书相关\n\n| 问题 | 处理方式 |\n|------|----------|\n| **证书过期** | 证书有效期 1 年，过期前按本文流程重新申请；已上架 App 不受影响，更新版本时需使用新证书 |\n| **证书数量超限** | 个人账号最多 2 个开发证书、1 个发布证书；删除过期证书可释放名额 |\n| **换了新 Mac** | 从旧 Mac 导出 P12 证书，在新 Mac 上安装 P12 及对应描述文件 |\n| **证书不受信任** | 检查系统时间、重新下载 Apple 根证书、确认 CSR 与证书匹配 |\n| **P12 密码忘记** | 无法恢复，需重新申请证书并重新导出 P12 |\n\n### 打包与上传\n\n| 问题 | 处理方式 |\n|------|----------|\n| **Bundle ID 不一致** | 确保 manifest.json、App ID、描述文件三者 Bundle ID 完全一致 |\n| **描述文件与证书不匹配** | 重新生成描述文件，确保选择了正确的证书类型 |\n| **上传失败** | 更新 Xcode 至最新版，检查网络，确认使用 Distribution 证书 + App Store 描述文件 |\n| **云打包失败** | 核对 P12 密码、描述文件类型（开发\u002F发布）是否与打包类型一致 |\n\n### 审核相关\n\n| 问题 | 处理方式 |\n|------|----------|\n| **审核被拒** | 查看 App Store Connect 中的拒绝原因，修改后重新提交 |\n| **隐私政策缺失** | App Store Connect 必须填写有效的隐私政策 URL |\n| **权限说明不完整** | 在 Info.plist 中补充各权限的使用说明（如相机、定位等） |\n\n### 推送证书（可选）\n\n若应用需要消息推送：\n\n1. 在 App ID 中勾选 **Push Notifications** 服务。\n2. 在 Certificates 页面申请 **APNs Development iOS** 或 **APNs Distribution iOS**。\n3. 上传 CSR 生成推送证书，导出为 P12 供服务端使用。","目录\n\n前置准备\n证书类型说明\n注册 Apple 开发者账号\n生成 CSR 证书签名请求\n创建 App ID\n申请开发与发布证书\n添加调试设备\n创建描述文件（Provisioning Profile）",20200,"https:\u002F\u002Foss.tigshop.com\u002Fofficial\u002Fimg\u002Fpc\u002F202606\u002F1781081676eIznhgJPYhnAjnpNdE.png",68,1781171308,2,{"article_sn":233,"article_title":231,"article_category_id":204,"content":332,"description":333,"article_image":335,"tag":340,"product_lang":14,"product_tag":14,"status":338,"last_update_time":337},[],null,[],{"user_id":330,"nickname":14,"username":118,"avatar":344,"user_sn":345,"introduction":346,"tag":347,"is_vote":352,"is_collection":352,"rank":353},"official\u002Fimg\u002Fpc\u002F202406\u002F1719567969NhxZ7VTG7wyshjudG4.jpg","1157159335076688807","Tigshop社区官方账号",[348,350],{"tag_name":349,"tag_sn":349},"管理员",{"tag_name":351,"tag_sn":351},"官方",false,{"rank_name":354,"rank_ico":355,"rank_level":356},"Lv7","official\u002Fimg\u002Fgallery\u002F202511\u002F1763360335BEFF6jk4wHglJDXg3l.png","7",[],{"prev":359,"next":360},{"article_id":225,"article_title":226,"article_sn":228},{"article_id":235,"article_title":236,"article_sn":238},[],"course",{"lang":364,"tag":365},[],[],["Reactive",328],["Reactive",368],{"$si18n:cached-locale-configs":369,"$si18n:resolved-locale":14,"$sprogram-leaf-category-sn-map":375,"$sappointmentDialogVisible":352,"$sappointmentDialogLoaded":352,"$sappointmentDialogOpening":352,"$sappointmentDialogOptions":341,"$ssite-config":376},{"zh":370,"en":373},{"fallbacks":371,"cacheable":372},[],true,{"fallbacks":374,"cacheable":372},[],{"53":34,"54":114,"55":94,"61":54,"120":49,"121":44,"122":39,"123":99,"124":104,"126":24,"176":109,"179":29,"186":13,"187":59,"188":89,"189":64,"190":69,"191":74,"192":79,"193":84,"194":19},{"currentLocale":377,"defaultLocale":377,"env":378,"name":118,"url":379},"zh","production","https:\u002F\u002Fwww.tigshop.com",["Set"],["ShallowReactive",382],{"$fjh6cjdHt8e_X9F5rm9-6ggZpF4jT1IqLu30EvkXJuqw":341,"$fe62bhkjg0W0ODbjPf-nDMyD4c6VDv9bTFkZpI99wnmw":341,"course-cat-tigshopkf":341,"$ftsFVEcFh9dKXCQDM4cG8OHos2AYdCNRXc7x-pg04R6c":341,"course-article-717213675088302703":341,"$fpzxftl_orUTgVLtLiGcooZDTwd1ucX2aIHt7g9MDdoc":341},"\u002Fcourse\u002Ftigshopkf\u002F717213675088302703",["Reactive",385],{"user":386,"theme":389,"common":410,"course":418},{"userInfo":387,"userInfoLoaded":352,"openLoginDialog":352},{"user_id":5,"is_admin":5,"points":5,"coupon":5,"username":14,"user_sn":14,"rank_ico":14,"nickname":14,"dim_username":14,"avatar":14,"growth_points":5,"rank":388},{"rank_ico":14,"rank_level":14,"max_growth_points":5},{"themeId":-1,"themeColors":390},[391,400,406],{"--general":392,"--main-bg":392,"--main-btn-hover-bg":393,"--main-bg-gradient":392,"--main-text":394,"--vice-bg":395,"--vice-text":396,"--icon":397,"--price":397,"--tag-text":398,"--tag-bg":399},"#ff4444","#ff6262","#ffffff","#ff8855","#fff","#fc0000","#cf0000","#fff2f2",{"--general":401,"--main-bg":401,"--main-btn-hover-bg":402,"--main-bg-gradient":401,"--main-text":403,"--vice-bg":404,"--vice-text":403,"--icon":401,"--price":401,"--tag-text":401,"--tag-bg":405}," #09bb07","#35c232"," #ffffff"," #383838"," #e6f8e6",{"--general":407,"--main-bg":408,"--main-btn-hover-bg":409,"--main-bg-gradient":408,"--main-text":403,"--vice-bg":404,"--vice-text":403,"--icon":408,"--price":408,"--tag-text":408,"--tag-bg":405},"#1456f0"," #1456f0","#336df4",{"shopName":118,"shopTitle":119,"shopTitleSuffix":120,"shopKeywords":122,"shopDesc":123,"shopLogo":121,"storageUrl":124,"dollarSign":125,"mainNav":411,"topBarNav":412,"bottomNav":413,"sidebarNav":414,"helpBottomList":415,"friendLinksList":416,"navLoaded":352,"helpLoaded":352,"friendLinksLoaded":352,"allCate":341,"topRegion":417,"provinceId":5,"searchKeyword":14,"kefuLink":127},[],[],[],[],[],[],[],{"menuToggle":352}]</script></body></html>
