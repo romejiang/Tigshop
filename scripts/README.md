@@ -96,12 +96,26 @@ echo | openssl s_client -servername h5.shop.everythingisnumber.cn -connect h5.sh
 - **验证方法：** CDN 域名列表状态为「运行中」；证书配置显示已挂载。
 - **回滚：** 域名可停用/删除，证书可解绑，均无破坏性。
 
-### 1.4 AccessKey 自查
+### 1.4 本项目 OSS 凭证文件（仓库根 `.env.oss`）
 
-本机两条工具链的凭证应已就绪（均不写入任何入 git 文件）：
+**为什么不用 `~/.ossutilconfig`：** 本机 `~/.ossutilconfig` 属于**其他项目的账号**，而 ossutil v1 不支持多 profile——本项目的 OSS 凭证走**项目内独立文件**：仓库根目录的 `.env.oss`（已被 `.gitignore` 忽略；push-code 的 `.env*` 排除规则也不会把它传上服务器）。
 
-- `~/.ossutilconfig` 存在且含 `[Credentials]` 段（endpoint `oss-cn-beijing.aliyuncs.com`）——`oss-upload.sh` 会探测。
-- `aliyun configure list` 中 profile `everything` 为 Valid（region cn-beijing）——`cdn-refresh.sh` 会探测。
+创建它（本机 Mac，值用**本项目账号**的 AccessKey）：
+
+```bash
+cd /Users/stephen/Projects/202609/fastshop    # 换成你的仓库路径
+umask 077
+cat > .env.oss <<'EOF'
+OSS_ENDPOINT=oss-cn-beijing.aliyuncs.com
+OSS_ACCESS_KEY_ID=<本项目账号的 AccessKey ID>
+OSS_ACCESS_KEY_SECRET=<本项目账号的 AccessKey Secret>
+EOF
+chmod 600 .env.oss
+```
+
+`oss-upload.sh` 读取该文件后，运行时物化为 600 权限的临时 ossutil 配置（`-c` 只传路径、命令行零密钥），退出即清理。
+
+- `aliyun` CLI 侧：CDN 刷新用 profile `everything`——若它同样属于旧账号，执行 `aliyun configure --profile everything` 换用本项目账号凭证（v3 CLI 支持多 profile，不影响其他项目）。
 
 **安全提醒：** 部署用 AccessKey 曾以明文出现在对话中——**部署全部完成后**，请到阿里云控制台轮换该 AccessKey（见第 13 章）。
 
@@ -338,7 +352,7 @@ VITE_API_PREFIX=/api/
 ```
 
 - **预期输出：** build-admin 末行给出产物目录 `view/Tigshop-Admin/admin-dist/`；build-h5 给出 `view/Tigshop-Uniapp/dist/build/h5/`；oss-upload 抽查到两个 bucket 的 `index.html` 对象；cdn-refresh 打印 2 个 `RefreshTaskId`（可在阿里云 CDN 控制台核对）。
-- **前置失败指引：** 缺 Node.js 先装 Node（v26 已实测）；缺 `ossutil64` 或 `~/.ossutilconfig` 回第 1.4 节；缺 `aliyun` CLI 或 profile 先执行 `aliyun configure --profile everything`。
+- **前置失败指引：** 缺 Node.js 先装 Node（v26 已实测）；缺 `ossutil64` 或 `.env.oss` 未建 回第 1.4 节；缺 `aliyun` CLI 或 profile 先执行 `aliyun configure --profile everything`。
 - **验证方法（P-09 检验，本机无痕窗口或 curl）：**
 
 ```bash
@@ -417,11 +431,12 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 | 部署后 API 500，不确定路由还是代码          | ThinkPHP `url_route_must` 下未知路由也 500                                                                                                                                                    | 用第 10 章对照探针法区分                                                                                                                |
 | 公网 `curl -sI`（HEAD）返回 500，GET 正常   | ThinkPHP 路由仅以 GET 注册、框架不给 HEAD 做映射，`url_route_must` 下 HEAD 不匹配任何路由渲染 500                                                                                              | 属框架行为，非服务异常；探针一律用 GET（`curl -s -o /dev/null -w '%{http_code}'`），见第 8 章与验收清单                                |
 | 改了 `.env.deploy` 的 DB 口令但应用连不上库 | IN-07：MySQL 口令首初始化定型，改 env 不改库                                                                                                                                                  | 进容器 `ALTER USER` 同步，或全新库 `down -v` 后重建（第 5 章说明）                                                                      |
+| `oss-upload.sh` 报 403「must be addressed using the specified endpoint」 | 请求签名账号与 bucket 所属账号不一致（跨账号形态）或地域不符——多因误用了其他项目账号的凭证（如 `~/.ossutilconfig`）                                                                          | 按第 1.4 节确认仓库根 `.env.oss` 用的是**本项目账号**密钥、`OSS_ENDPOINT` 与 bucket 地域一致（北京＝`oss-cn-beijing.aliyuncs.com`）      |
 
 ---
 
 ## 13. 收尾：AccessKey 轮换（安全收口）
 
-部署与验收全部通过后，**立即到阿里云控制台轮换本次部署使用的 AccessKey**——它曾以明文出现在对话记录中。轮换后更新本机 `~/.ossutilconfig` 与 `aliyun configure --profile everything` 的凭证，并重跑一次 `oss-upload.sh` 与 `cdn-refresh.sh` 的前置检查确认可用。
+部署与验收全部通过后，**立即到阿里云控制台轮换本次部署使用的 AccessKey**——它曾以明文出现在对话记录中。轮换后更新仓库根 `.env.oss`（本项目 OSS 凭证，见第 1.4 节）与 `aliyun configure --profile everything` 的凭证，并重跑一次 `oss-upload.sh` 与 `cdn-refresh.sh` 的前置检查确认可用。
 
 **最后一步：** 打开 `scripts/acceptance-checklist.md`，五组条目逐条勾选——全部打勾即 Phase 2 端到端验收通过。
