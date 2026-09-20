@@ -59,7 +59,7 @@ Plans:
   4. 可查看容器日志、进入容器 shell、连接数据库，线上问题可定位
   5. H5、管理后台均可正常访问，注册 → 浏览 → 下单流程走通；`APP_DEBUG=false`、安装向导已锁定、Nginx 层屏蔽 install 路径（访问返回 404/403）
 
-**Plans**: 2/3 plans executed（2 waves）
+**Plans**: 3/3 plans executed（2 waves）
 
 Plans:
 **Wave 1**
@@ -69,7 +69,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-03-PLAN.md — 分步部署手册（scripts/README.md）+ Caddy 反代片段 + 端到端验收清单（DEPLOY-02, DEPLOY-04, DEPLOY-05）
+- [x] 02-03-PLAN.md — 分步部署手册（scripts/README.md）+ Caddy 反代片段 + 端到端验收清单（DEPLOY-02, DEPLOY-04, DEPLOY-05）
 
 **Context**: `.planning/phases/02-docker/02-CONTEXT.md`（2026-09-19 discuss-phase 产出，含域名/OSS bucket/CDN 全部决策）
 **Research flag**: 微信支付对接为 v2（PAY-01），本阶段不涉及；仅需保证部署架构不阻碍后续支付回调公网可达
@@ -82,4 +82,4 @@ Phases execute in numeric order: 1 → 2
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. 本地 Mac Docker 开发环境 | 2/2 | Complete    | 2026-09-19 |
-| 2. 服务器 Docker 化部署 | 2/3 | In Progress|  |
+| 2. 服务器 Docker 化部署 | 3/3 | In Progress|  |
