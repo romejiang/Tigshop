@@ -1,7 +1,7 @@
 # FastShop 端到端验收清单（Phase 2 部署完成判据）
 
 > 依据：02-CONTEXT.md D-00 + 02-RESEARCH.md Pattern 5 / C-7。用法：按 `scripts/README.md` 完成全部部署后，本清单一到五组**逐条勾选**；全部打勾即端到端验收通过。任一条目不符，把现象回贴给 Claude 排错。
-> 命令约定：服务器侧命令先 `cd ~/fastshop` 并 `CF="docker compose -f docker-compose.yml -f docker-compose.prod.yml"`（P-01 双文件钉死），探针类命令需先 `set -a; source .env.deploy; set +a` 注入口令。写法与 `scripts/server/30-verify.sh`、README 运维章节逐字一致。
+> 命令约定：服务器侧命令先 `cd ~/fastshop`，compose 操作统一用 `./scripts/server/cf.sh <子命令>`（双 -f 钉死 + 自动注入 .env.deploy，任意 shell 可用）；探针类命令需先 `set -a; source .env.deploy; set +a` 注入口令。写法与 `scripts/server/30-verify.sh`、README 运维章节逐字一致。
 
 ## 一、服务器侧（在服务器执行）
 
@@ -39,7 +39,7 @@
 **超时关单 1 分钟观察法（DEPLOY-03 端到端）：**
 
 - [ ] Admin 后台把「超时未支付自动取消」时间设为 **1 分钟**
-- [ ] H5 再下一单且不支付；服务器执行 `$CF logs -f queue`，1 分钟内观察到 `OrderCancelJob` 被消费
+- [ ] H5 再下一单且不支付；服务器执行 `./scripts/server/cf.sh logs -f queue`，1 分钟内观察到 `OrderCancelJob` 被消费
 - [ ] 该订单状态流转为「已取消」（Admin 订单列表或数据库可查）
 
 **部署层防护（DEPLOY-06）：**
@@ -50,11 +50,11 @@
 
 **可调试（DEPLOY-04，逐条实操一次）：**
 
-- [ ] `$CF logs --tail 50 php` 有日志输出
-- [ ] `$CF exec php bash` 能进入容器 shell（`exit` 退出）
-- [ ] `$CF exec mysql mysql -uroot -p"$DB_ROOT_PASSWORD" tigshop` 进入 mysql 提示符，`SHOW TABLES;` 可见 100+ 张表（pure.sql 基线 167 张）
-- [ ] `$CF exec -T redis redis-cli -a "$REDIS_PASSWORD" ping` 返回 `PONG`
-- [ ] `$CF restart php queue` 后 `$CF ps` 仍五容器 running（rsync 更新代码后的标准生效动作）
+- [ ] `./scripts/server/cf.sh logs --tail 50 php` 有日志输出
+- [ ] `./scripts/server/cf.sh exec php bash` 能进入容器 shell（`exit` 退出）
+- [ ] `./scripts/server/cf.sh exec mysql mysql -uroot -p"$DB_ROOT_PASSWORD" tigshop` 进入 mysql 提示符，`SHOW TABLES;` 可见 100+ 张表（pure.sql 基线 167 张）
+- [ ] `./scripts/server/cf.sh exec -T redis redis-cli -a "$REDIS_PASSWORD" ping` 返回 `PONG`
+- [ ] `./scripts/server/cf.sh restart php queue` 后 `./scripts/server/cf.sh ps` 仍五容器 running（rsync 更新代码后的标准生效动作）
 
 ---
 
