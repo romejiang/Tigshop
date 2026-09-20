@@ -1,0 +1,401 @@
+# FastShop 服务器部署手册（D-00 执行入口）
+
+> 本手册是部署的唯一入口：所有服务器端操作均由**用户手工执行**（D-00），Claude 不直连生产。
+> 每个章节 = 命令 + 预期输出 + 验证方法 + 回滚。命令/路径/键名照抄即可；口令示例一律以 `<请自行生成>` 占位，**任何密钥、AccessKey、数据库口令都不得写入本仓库的任何文件**。
+
+## 0. 首屏警告与全链路总览
+
+**最高危陷阱（P-01，先读再动手）：** 在服务器上，一切 compose 命令**必须显式钉死双文件**：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
+```
+
+`docker-compose.override.yml` 是本地开发配置（含宿主端口 3307/6380、`./php` 相对路径 bind mount、zz-dev.ini），它会随 rsync 一起被传上服务器。服务器上任何**不带 `-f`** 的 `docker compose up/down/logs` 都会按默认文件发现规则**自动合并它**，把本地开发形态静默套用到生产（数据库暴露宿主网络栈）。所有服务器脚本内部已钉死双文件（公共别名 `CF`，见 `scripts/lib/preflight.sh`）；你自己手工执行 compose 命令时也必须用同一写法。**服务器上永不裸跑 `docker compose`。**
+
+**全链路顺序图（章节顺序即执行顺序，不可跳步）：**
+
+```text
+一次性控制台准备（OSS/CDN/证书，第 1 章）
+  → DNS 配置并 dig 验证生效（第 2 章）
+  → Caddyfile 追加 api 反代段并 reload（第 3 章，P-06：必须先 DNS 生效）
+  → 服务器 00-preflight 探测（第 4 章）
+  → 本机 push-code 代码上传（第 5 章）
+  → 服务器 env + 10-up 起栈（第 6 章）
+  → 20-install 安装向导初始化数据库（第 7 章）
+  → 30-verify 七项验证（第 8 章）
+  → 前端构建/OSS 上传/CDN 刷新（第 9 章）
+  → 按 scripts/acceptance-checklist.md 做端到端验收
+```
+
+**两个环境的分工：**「本机 Mac」= 你的开发机（构建前端、rsync 推代码、OSS/CDN 工具链）；「服务器」= 阿里云 ECS（Alibaba Cloud Linux 3，已装 Docker 26.1.3 + Compose v2.27.0，宿主机 Caddy 占 80/443 托管其他站点）。每章标题注明执行位置。
+
+**脚本总表：**
+
+| 脚本 | 执行位置 | 用途 |
+|------|---------|------|
+| `scripts/server/00-preflight.sh` | 服务器 | 部署前环境只读探测（FAIL 级不过即拒绝继续） |
+| `scripts/push-code.sh` | 本机 | rsync 增量直传代码到服务器（先 `--dry-run` 预演） |
+| `scripts/server/10-up.sh` | 服务器 | 显式双 -f 构建并起栈五容器 |
+| `scripts/server/20-install.sh` | 服务器 | curl 驱动安装向导 step1→2→3 + 锁定校验 |
+| `scripts/server/30-verify.sh` | 服务器 | 七项只读探针验证部署结果 |
+| `scripts/build-admin.sh` | 本机 | Admin 生产构建（守门断言先行） |
+| `scripts/build-h5.sh` | 本机 | H5 生产构建（守门断言先行） |
+| `scripts/oss-upload.sh` | 本机 | ossutil64 增量同步产物到两个 bucket |
+| `scripts/cdn-refresh.sh` | 本机 | aliyun CLI 刷新两个 CDN 加速域名 |
+| `scripts/lib/preflight.sh` | 被引用 | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行 |
+| `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 3 章要追加进服务器 Caddyfile 的内容 |
+| `scripts/acceptance-checklist.md` | 验收用 | 全部部署完成后逐条勾选的端到端清单 |
+
+---
+
+## 1. 一次性控制台准备（阿里云控制台，本机浏览器操作）
+
+部署前的云端一次性配置。四项全部做完再进第 2 章。
+
+### 1.1 OSS 两个 bucket 开启静态网站托管（P-09，四项一次做对）
+
+对 `h5-shop-yang` 与 `admin-shop-yang` 两个 bucket **各做一次**（OSS 控制台 → bucket → 数据管理 → 静态页面）：
+
+1. **默认首页** = `index.html`
+2. **默认 404 页** = `index.html`（让所有路由都回到应用入口，SPA history 路由依赖此项）
+3. **错误文档响应码** = `200`（最容易漏的一项。漏选时：深链刷新内容能渲染、但返回的是 **404 状态码**——CDN 缓存策略、监控告警、SEO/分享抓取全部被判为死链）
+4. **子目录首页** = 不开通
+
+- **验证方法：** 配置后留到第 9 章末统一实测（深链 `curl` 应返回 200 且内容为 index.html）；此处以控制台四项截图/逐项回看为准。
+- **回滚：** 控制台随时可改回，无破坏性。
+
+### 1.2 bucket ACL / CDN 回源鉴权核对（O3）
+
+两个 bucket 二选一：ACL 设为**公共读**（静态站标准做法），或保持私有但在 CDN 侧开启 **OSS 回源鉴权**。不确定就先按公共读配置；后续第 9 章若出现回源 403/404，回本项检查。
+
+### 1.3 CDN 两个加速域名 + 免费证书（P-05）
+
+CDN 控制台创建（或复用）两个加速域名：
+
+| 加速域名 | 源站类型 | 源站 |
+|---------|---------|------|
+| `h5.shop.everythingisnumber.cn` | **OSS 域名** | `h5-shop-yang` 的 OSS 域名 |
+| `admin.shop.everythingisnumber.cn` | **OSS 域名** | `admin-shop-yang` 的 OSS 域名 |
+
+- 源站类型务必选「OSS 域名」（控制台默认会正确带出回源 Host；手工改过回源 Host 导致 404/403 时回查此处）。
+- 加速区域选中国大陆（主域已备案，满足 CDN 备案要求）。
+- 各挂一张**免费证书（个人测试证书）**：有效期**仅 3 个月**、每自然年限 20 张、**不支持自动续签**（CDN 侧免费证书自动续签已于 2023 年停止）。2 域名 × 4 次/年 = 8 张，在配额内零成本。
+- **季度续期步骤（每 3 个月做一次）：** 证书控制台重新申请两张免费证书 → 审核签发后到 CDN 域名管理 → 证书配置 → 替换为新证书。
+- **到期自查命令（本机执行）：**
+
+```bash
+echo | openssl s_client -servername h5.shop.everythingisnumber.cn -connect h5.shop.everythingisnumber.cn:443 2>/dev/null | openssl x509 -noout -dates
+```
+
+（把域名换成 `admin.shop.everythingisnumber.cn` 查另一张；`notAfter` 即到期日。）
+
+- **验证方法：** CDN 域名列表状态为「运行中」；证书配置显示已挂载。
+- **回滚：** 域名可停用/删除，证书可解绑，均无破坏性。
+
+### 1.4 AccessKey 自查
+
+本机两条工具链的凭证应已就绪（均不写入任何入 git 文件）：
+
+- `~/.ossutilconfig` 存在且含 `[Credentials]` 段（endpoint `oss-cn-beijing.aliyuncs.com`）——`oss-upload.sh` 会探测。
+- `aliyun configure list` 中 profile `everything` 为 Valid（region cn-beijing）——`cdn-refresh.sh` 会探测。
+
+**安全提醒：** 部署用 AccessKey 曾以明文出现在对话中——**部署全部完成后**，请到阿里云控制台轮换该 AccessKey（见第 13 章）。
+
+---
+
+## 2. DNS 配置（你的 DNS 控制台）
+
+| 记录 | 类型 | 值 |
+|------|------|----|
+| `api.shop.everythingisnumber.cn` | A | 服务器公网 IP |
+| `h5.shop.everythingisnumber.cn` | CNAME | 阿里云 CDN 为 h5 加速域名分配的 CNAME 值 |
+| `admin.shop.everythingisnumber.cn` | CNAME | 阿里云 CDN 为 admin 加速域名分配的 CNAME 值 |
+
+- **验证方法（本机执行，P-06 硬性前置）：**
+
+```bash
+dig +short api.shop.everythingisnumber.cn
+```
+
+必须返回你的**服务器公网 IP** 才可继续；返回空或旧值说明未生效，等 DNS 传播后重查。**A 记录未生效前不要进第 3 章**——Caddy 加了域名段但解析不到服务器，会持续签发失败重试（触发 Let's Encrypt 速率限制）。
+
+- **回滚：** 删除记录即可。
+
+---
+
+## 3. Caddy 追加 api 反代段（服务器，HTTPS 签发）
+
+**前置：** 第 2 章 `dig` 已验证 A 记录生效（P-06）。
+
+**定位 Caddyfile（两分支，与 `00-preflight.sh` 探测口径一致；第 4 章跑 preflight 时也会再打印一次）：**
+
+```bash
+systemctl show caddy -p ExecStart 2>/dev/null | grep -oE -- '--config[= ][^ ;]+'   # systemd 托管
+ps -o args= -C caddy 2>/dev/null | grep -oE -- '--config[= ][^ ]+'               # 非 systemd 直管
+```
+
+**操作：** 把 `scripts/server/caddy-api-snippet.conf` 的正文段（如下）**追加**到 Caddyfile 末尾——只追加，**不改、不删任何既有站点段**（同机还跑着 fastcrm 等生产站点）：
+
+```caddyfile
+api.shop.everythingisnumber.cn {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+**先生效前校验，再零停机 reload（两分支按托管方式选一）：**
+
+```bash
+sudo caddy validate --config <Caddyfile路径>     # 校验通过再 reload
+sudo caddy reload --config <Caddyfile路径>       # 分支一：直接指定配置
+sudo systemctl reload caddy                      # 分支二：systemd 托管
+```
+
+域名段出现即自动 HTTPS：Caddy 向 Let's Encrypt 自动签发并续期，HTTP 自动跳 HTTPS。
+
+- **预期输出：** `validate` 无报错；`reload` 无报错；`sudo caddy certificates` 或日志可见 api 域名证书签发。
+- **验证方法（本机执行）：**
+
+```bash
+curl -vI https://api.shop.everythingisnumber.cn/api/common/config/base
+```
+
+此时 fastshop 栈尚未起，HTTP 状态码为 502 属正常（起栈后必为 200）；**本步只要确认证书链有效**（输出含 `subject`/`issuer` 且 curl 无证书报错）。
+- **回滚：** 从 Caddyfile 删掉追加的段 → 再次 `validate` + `reload`。
+
+---
+
+## 4. 服务器环境 preflight（服务器）
+
+SSH 登录服务器后执行只读探测（不改任何系统状态，可任意重跑）：
+
+```bash
+cd ~/fastshop 2>/dev/null || mkdir -p ~/fastshop && cd ~/fastshop
+```
+
+> 首次部署时 `~/fastshop` 里还没有脚本——把仓库里的 `scripts/server/00-preflight.sh` 与 `scripts/lib/preflight.sh` 先用任意方式放上去（如 `scp`），或直接照脚本输出项逐条人工核对；之后各轮部署直接跑脚本即可。
+
+```bash
+./scripts/server/00-preflight.sh
+```
+
+- **预期输出：** FAIL 级六项（docker ≥ 20 / compose v2 / 磁盘 ≥ 10G / 8080 空闲或是 fastshop 容器占用 / rsync 存在 / Caddy 运行中）全 `[ OK ]`，脚本末行打印「preflight 全部 FAIL 级检查通过」。WARN 级（Docker Hub 与 pecl.php.net 外网可达性、sudo 可用性）仅提示不阻断——若外网探测 WARN，请先配好 registry mirror/加速器，否则第 6 章构建会卡在镜像/扩展拉取。
+- **rsync 缺失的兜底（FAIL 项会提示）：**
+
+```bash
+sudo dnf install -y rsync
+```
+
+- **验证方法：** 退出码为 0（`echo $?`）。
+- **回滚：** 只读脚本，无需回滚。
+
+---
+
+## 5. 代码上传（本机，push-code.sh）
+
+**先预演、再实跑。** 两个必需变量按你实际情况注入（不要写进任何文件）：
+
+```bash
+export SERVER_HOST='<服务器公网 IP>'
+export DEPLOY_USER='<SSH 登录用户>'
+```
+
+**第一步：`--dry-run` 预演，核对排除清单（P-07）：**
+
+```bash
+./scripts/push-code.sh --dry-run
+```
+
+- **预期输出与验证：** 传输清单（stats）中**不得出现** `php/.env`、`php/install.lock`、`php/runtime/`、`php/public/storage/`——这些是服务器运行态文件（向导生成的配置、安装锁、日志缓存、用户上传的商品图），脚本内置排除清单已覆盖；同时确认无 `.git/`、`node_modules/`、`.env*`。确认无误后实跑：
+
+```bash
+./scripts/push-code.sh
+```
+
+- **前置自检：** 脚本会先 ssh 探测对端 rsync 与 docker 可用，失败即提示先回第 4 章跑 `00-preflight.sh`。
+- **本版不做删除式同步**（不清理服务器上本地已删除的文件），防止误删运行态。未来若引入删除式同步，上述排除清单必须原样保留。
+- **回滚：** 本脚本幂等可重跑；误传时 git 检出旧版本后重新推送即可。
+
+---
+
+## 6. 服务器 env 与起栈（服务器，10-up.sh）
+
+**第一步：创建 `.env.deploy`**（在服务器 `~/fastshop` 下；该文件**永不入 git**，且 push-code 的 `.env*` 排除规则天然不上传、不覆盖）：
+
+```bash
+cd ~/fastshop
+umask 077   # 随后创建的文件默认 600
+cat > .env.deploy <<'EOF'
+DB_ROOT_PASSWORD=<请自行生成>
+DB_PASSWORD=<请自行生成>
+REDIS_PASSWORD=<请自行生成>
+HTTP_PORT=8080
+DEPLOY_ROOT=$HOME/fastshop
+EOF
+chmod 600 .env.deploy
+```
+
+- 强口令生成建议：`openssl rand -base64 24`（三个口令各生成一个，互不相同）。
+- 五变量含义：`DB_ROOT_PASSWORD` / `DB_PASSWORD`（MySQL root 与 tigshop 应用账号）、`REDIS_PASSWORD`（Redis requirepass）、`HTTP_PORT`（nginx 回环端口，默认 8080）、`DEPLOY_ROOT`（部署目录）。
+
+**第二步：注入环境变量并起栈：**
+
+```bash
+set -a; source .env.deploy; set +a
+./scripts/server/10-up.sh
+```
+
+- **前置与防护（脚本内置）：** 三个口令缺失即拒绝执行；`docker-compose.prod.yml` 缺失即提示先回第 5 章推代码；起栈前先跑 `config` 预检，检出本地 override 痕迹（3307/6380 端口或 zz-dev.ini）即拒绝起栈（P-01 双保险）。
+- **预期输出：** `[ OK ] override 未混入（P-01 预检通过，双 -f 钉死生效）` → 构建与拉镜像（首次较久）→ `[ OK ] mysql healthy` → **五容器状态表**（nginx / php / queue / mysql / redis）→ `[ OK ] php/runtime 与 php/public/storage 已属 www-data(33:33)`。
+- **权限段说明（为什么必须 chown）：** Linux 服务器 bind mount 没有 macOS Docker Desktop 的所有权虚拟化——php-fpm 以容器内 www-data（uid/gid 33）身份写运行日志/缓存（`php/runtime`）与用户上传文件（`php/public/storage`），首跑前必须把两目录属主交给 33:33。两目录已在 push-code 排除清单中，chown 不影响后续代码同步。
+- **已知预期现象：** queue 容器在安装完成（第 7 章）前可能 crash-loop，属正常——Phase 1 已实证安装后自愈，无需处理。
+- **验证方法：** 脚本退出码 0 且五容器状态表全部为 running（queue 可能 Restarting，预期内）。
+- **回滚：** `docker compose -f docker-compose.yml -f docker-compose.prod.yml down`（全新库、确认无数据要保留时可用 `down -v` 连数据卷一起清掉重来）。
+
+---
+
+## 7. 安装向导（服务器，20-install.sh）
+
+**前置：** 第 6 章完成，五容器在跑。管理员账号密码现场设定后注入（不写进任何文件）：
+
+```bash
+cd ~/fastshop
+set -a; source .env.deploy; set +a   # 若新开 shell 需重新注入
+ADMIN_USER=admin ADMIN_PASS='<请自行生成>' ./scripts/server/20-install.sh
+```
+
+- **幂等：** 检测到 `php/.env` 或 `php/install.lock` 已存在即提示「已安装」并零退出，重跑安全。
+- **安装期权限行为（脚本自动完成，了解即可）：** 向导以容器 www-data(33) 身份在 `php/` 根写 `install.lock`，且 step2 会硬检测 `/public` 与 `/runtime` 可写——脚本先把 `php/` 与 `php/public` 属主临时调整为 www-data(33)，并做**三条容器内可写性自检**（显式 `--user www-data`，避免 exec 默认 root 绕过权限位造成的恒真假象）；任一不过即按提示回第 6 章重跑 `10-up.sh` 权限段。向导完成后脚本**自动收回** `php/` 与 `php/public` 属主（`php/runtime`、`php/public/storage` 保持 33:33 不动，运行期写入需要）。
+- **预期输出：** `[ OK ] step1 协议页通过` → `[ OK ] step2 环境检测全过`（17 项）→ `[ OK ] step3 安装完成（pure.sql 导入，管理员账号 admin）` → 权限收回 → `install.lock 存在` → `.env REDIS 口令行非空（P-08）` → `.env DEBUG = false（D-17）`，末行「安装完成并已锁定」。
+- **验证方法：** 退出码 0；且 `curl -s http://127.0.0.1:8080/api/install/index?step=1` 返回内容含「已安装」。
+- **回滚（全新库场景）：** 删除 `php/.env` 与 `php/install.lock` 后可重跑本脚本；如需连库一起重来，先执行第 6 章回滚（`down -v`）再起栈。
+
+---
+
+## 8. 部署验证（服务器，30-verify.sh）
+
+```bash
+cd ~/fastshop
+set -a; source .env.deploy; set +a   # redis/mysql 探针需要 REDIS_PASSWORD/DB_PASSWORD
+./scripts/server/30-verify.sh
+```
+
+**七项全 PASS 的判定标准：** ① 五容器 running ② shop API `/api/common/config/base` 返回 `code:0` ③ 安装向导重访返回「已安装」（install.lock 守卫生效）④ `/install/index.php` 返回 404（生产 nginx 屏蔽生效）⑤ redis-cli 认证 ping 得 PONG ⑥ mysql 表计数 > 100（pure.sql 基线 167 张）⑦ queue 日志尾部目测无持续报错。
+
+- **预期输出：** 末行「七项验证全部 PASS——后端链路就绪」。
+- **随后：** 用第 3 章的 HTTPS 探针复测——`curl -sI https://api.shop.everythingisnumber.cn/api/common/config/base` 此时必须返回 **200**（起栈前 502 的临时形态已消失）。
+- **超时关单（队列）端到端观察法**在 `scripts/acceptance-checklist.md` 的「队列与防护」组逐条执行（后台把超时未支付自动取消设 1 分钟 → H5 下单不支付 → 观察 queue 日志 `OrderCancelJob` 消费）。
+- **回滚：** 只读脚本，无需回滚；未全 PASS 按输出的 [FAIL] 项对照第 12 章排查。
+
+---
+
+## 9. 前端发布（本机：构建 → OSS → CDN）
+
+**第一步：逐字写入两个 `.env.production`**（这两个文件受本机密钥保护策略约束，由你手工编辑，脚本只做守门校验、改错即拒绝打包）：
+
+`view/Tigshop-Admin/.env.production`：
+
+```dotenv
+VITE_REQUEST_URL_PREFIX=/adminapi
+VITE_BASE_URL=https://api.shop.everythingisnumber.cn
+```
+
+`view/Tigshop-Uniapp/.env.production`：
+
+```dotenv
+VITE_API_URL=https://api.shop.everythingisnumber.cn
+VITE_API_PREFIX=/api/
+```
+
+**第二步：依次执行四个脚本（顺序不可调换）：**
+
+```bash
+./scripts/build-admin.sh     # 守门断言 → npm ci → npm run build → 产物非空 + js 域名注入抽查
+./scripts/build-h5.sh        # 守门断言 → npm ci → npm run build:h5 → 产物非空断言
+./scripts/oss-upload.sh      # 前置三检 → ossutil64 cp -r -u -f 双 bucket → ls 抽查 index.html
+./scripts/cdn-refresh.sh     # profile everything 前置探测 → 两域名各一次 RefreshObjectCaches 目录级刷新
+```
+
+- **预期输出：** build-admin 末行给出产物目录 `view/Tigshop-Admin/admin-dist/`；build-h5 给出 `view/Tigshop-Uniapp/dist/build/h5/`；oss-upload 抽查到两个 bucket 的 `index.html` 对象；cdn-refresh 打印 2 个 `RefreshTaskId`（可在阿里云 CDN 控制台核对）。
+- **前置失败指引：** 缺 Node.js 先装 Node（v26 已实测）；缺 `ossutil64` 或 `~/.ossutilconfig` 回第 1.4 节；缺 `aliyun` CLI 或 profile 先执行 `aliyun configure --profile everything`。
+- **验证方法（P-09 检验，本机无痕窗口或 curl）：**
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://h5.shop.everythingisnumber.cn/
+curl -s -o /dev/null -w '%{http_code}\n' https://admin.shop.everythingisnumber.cn/
+curl -s -o /dev/null -w '%{http_code}\n' https://h5.shop.everythingisnumber.cn/pages/index/index
+```
+
+三个都必须返回 **200**（深链返回 404 状态码 = 第 1.1 节「错误文档响应码 200」漏配，回该节修正后再跑一次 `cdn-refresh.sh`）。无痕窗口打开两个域名确认渲染正常。
+- **回滚：** OSS 控制台回退历史版本，或本机 git 检出旧版本后重跑 build → oss-upload → cdn-refresh 重新上传旧产物并刷新。
+
+---
+
+## 10. 运维与调试（服务器，DEPLOY-04）
+
+**统一约定：** 先 `cd ~/fastshop`，所有 compose 命令用脚本内同一别名写法（P-01 钉死双文件）：
+
+```bash
+CF="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
+```
+
+五类调试入口：
+
+| 目的 | 命令 | 预期 |
+|------|------|------|
+| 容器状态 | `$CF ps` | 五容器状态表 |
+| 看日志 | `$CF logs -f nginx`（可换 php / queue / mysql / redis） | 滚动日志，Ctrl-C 退出 |
+| 进容器 shell | `$CF exec php bash` | 进入 php 容器（`exit` 退出） |
+| 连数据库 | `$CF exec mysql mysql -uroot -p"$DB_ROOT_PASSWORD" tigshop`（先 `set -a; source .env.deploy; set +a`） | mysql 交互提示符 |
+| 连 Redis | `$CF exec redis redis-cli -a "$REDIS_PASSWORD"` | redis-cli 提示符，`ping` 得 PONG |
+
+**代码更新后的生效方式：** 本机改码 → 第 5 章 `push-code.sh` 增量上传 → 服务器执行 `$CF restart php queue`。生产 `zz-prod.ini` 的 opcache 不查时间戳，必须重启 php 容器才加载新代码；queue 的 listen 模式每任务起子进程，重启后与 php 同版。
+
+**路由诊断对照探针法（Phase 1 实证模式）：** ThinkPHP 开了 `url_route_must`，**未知路由也渲染 500 而非 404**——看到一个 500 不要直接断定控制器异常。用对照探针区分：
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/common/config/base   # 已知存在路由，应 200
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/not-exist  # 已知不存在路由
+```
+
+目标路由与「不存在路由」状态码/页面形态一致 = 路由不存在（框架行为）；「已知路由」200 而目标路由 500 = 目标控制器异常，进容器看 php 日志（`$CF logs php`）。
+
+---
+
+## 11. 回滚总表
+
+| 步骤 | 回滚动作 |
+|------|---------|
+| 控制台准备（第 1 章） | 控制台改回/解绑即可，无破坏性 |
+| DNS（第 2 章） | 删除记录 |
+| Caddy（第 3 章） | 删除追加段 → `caddy validate` → `reload`（零停机） |
+| preflight（第 4 章） | 只读，无需回滚 |
+| 代码上传（第 5 章） | 幂等可重跑；git 检出旧版本重新推送 |
+| 起栈（第 6 章） | `$CF down`；全新库可 `$CF down -v` 连数据卷重来 |
+| 安装向导（第 7 章） | 删 `php/.env` + `php/install.lock` 后重跑（全新库场景） |
+| 验证（第 8 章） | 只读，无需回滚 |
+| 前端发布（第 9 章） | OSS 版本回退 或 重新上传旧产物 + `cdn-refresh.sh` 刷新 |
+| 数据卷 | `docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v`（**数据全毁**，仅全新部署确认可弃时用） |
+
+---
+
+## 12. 故障排查附录
+
+| 现象 | 判据/原因 | 处理 |
+|------|----------|------|
+| 浏览器报 CORS「multiple values」 | `curl -I https://api.shop.everythingisnumber.cn/api/common/config/base` 见**两行** `Access-Control-Allow-Origin`（P-02：上游中间件硬编码 `*`，prod.conf 的 `fastcgi_hide_header` 屏蔽未生效） | 确认服务器挂的是 `docker/nginx/prod.conf` 而非本地 `default.conf`；改后 `$CF restart nginx` |
+| 验证码/JWT/队列全异常但无明显报错 | P-08：`php/.env` 的 REDIS `PASSWORD =` 行为空（向导 redispwd 未写入） | 检查该行为空 → 确认 `REDIS_PASSWORD` 已注入后重跑 `20-install.sh`（其前置校验会拦截空口令） |
+| 双前端域名 HTTPS 证书报错 | P-05：免费证书 3 个月到期 | 按第 1.3 节季度续期步骤换证；用到期自查命令确认 `notAfter` |
+| 安装向导 step2 可写性检测失败 | 宿主目录属主未交给 www-data（uid 33） | 重跑 `10-up.sh` 权限段，或手工 `sudo chown -R 33:33 php/runtime php/public/storage`（安装期还需 `php` 与 `php/public`，向导完成后收回） |
+| `10-up.sh` 构建卡在镜像/扩展拉取 | 00-preflight 的 WARN 级外网探测曾告警（Docker Hub / pecl.php.net 直连不通） | 配置 registry mirror/加速器后重跑 `10-up.sh` |
+| compose 输出出现 3307/6380 或 zz-dev.ini | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入 | 立即 `$CF down`，此后一切命令用第 10 章的 `CF` 写法 |
+| 深链刷新返回 404 状态码（内容正常） | P-09：OSS 静态托管「错误文档响应码」未选 200 | 回第 1.1 节补配，再跑 `cdn-refresh.sh` |
+| 部署后 API 500，不确定路由还是代码 | ThinkPHP `url_route_must` 下未知路由也 500 | 用第 10 章对照探针法区分 |
+
+---
+
+## 13. 收尾：AccessKey 轮换（安全收口）
+
+部署与验收全部通过后，**立即到阿里云控制台轮换本次部署使用的 AccessKey**——它曾以明文出现在对话记录中。轮换后更新本机 `~/.ossutilconfig` 与 `aliyun configure --profile everything` 的凭证，并重跑一次 `oss-upload.sh` 与 `cdn-refresh.sh` 的前置检查确认可用。
+
+**最后一步：** 打开 `scripts/acceptance-checklist.md`，五组条目逐条勾选——全部打勾即 Phase 2 端到端验收通过。
