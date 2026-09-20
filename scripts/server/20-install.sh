@@ -13,12 +13,14 @@ export DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
 cd "$DEPLOY_ROOT"
 BASE="http://127.0.0.1:${HTTP_PORT:-8080}"
 
-# --- 前置检查①：五容器已在跑（先执行 10-up.sh） ---
+# --- 前置检查①：安装所需四容器已在跑（先执行 10-up.sh） ---
+# queue 不纳入必检：安装完成前无 php/.env，queue:listen 启动即败、在 restart 策略下 crash-loop 属预期
+#（Phase 1 实证，10-up.sh 末行同提示）；安装完成后由本脚本末尾 restart queue 确定性自愈
 running=$($CF ps --services --filter status=running 2>/dev/null || true)
-for svc in nginx php queue mysql redis; do
+for svc in nginx php mysql redis; do
   echo "$running" | grep -qx "$svc" || { echo "[FAIL] 容器 ${svc} 未在运行——先执行 scripts/server/10-up.sh"; exit 1; }
 done
-echo "[ OK ] 五容器均在运行"
+echo "[ OK ] 安装所需四容器（nginx/php/mysql/redis）均在运行"
 
 # --- 前置检查②：幂等跳过（已安装则零退出，重跑安全） ---
 if [ -f php/install.lock ] || [ -f php/.env ]; then
@@ -109,6 +111,10 @@ echo "[ OK ] php/.env DEBUG = false（D-17）"
 # ⑤ WR-09：.env 含 DB/Redis 口令与 JWT 密钥，向导写出为 0644 全局可读——收 600（属主为容器 www-data，需 sudo）
 sudo chmod 600 php/.env
 echo "[ OK ] php/.env 权限收紧为 600（WR-09）"
+# ⑥ 安装前 crash-loop 的 queue 容器此时已能读到新生成的 .env——显式重启使其立即回到工作态
+#（restart 策略本会自愈，此步为确定性收口，使随后 30-verify.sh 的「五容器 running」检查可靠变绿）
+$CF restart queue
+echo "[ OK ] queue 容器已重启（安装前 crash-loop 属预期，现已自愈）"
 
 echo ""
 echo "安装完成并已锁定。请继续执行 scripts/server/30-verify.sh"

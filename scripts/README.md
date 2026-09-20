@@ -235,7 +235,7 @@ set -a; source .env.deploy; set +a
 
 ## 6. 安装向导（服务器，20-install.sh）
 
-**前置：** 第 5 章完成，五容器在跑。管理员账号密码已在第 5 章写入 `.env.deploy`——**同一 shell 重新注入后**直接跑脚本（口令不进命令行、不进 shell 历史）：
+**前置：** 第 5 章完成，安装所需四容器（nginx/php/mysql/redis）在跑。**queue 容器此时通常处于 crash-loop（Restarting）状态，属预期**——安装完成前没有 `php/.env`，脚本末尾会自动重启它完成自愈，跑 `30-verify.sh` 时五容器应全为 running。管理员账号密码已在第 5 章写入 `.env.deploy`——**同一 shell 重新注入后**直接跑脚本（口令不进命令行、不进 shell 历史）：
 
 ```bash
 cd ~/fastshop
@@ -407,6 +407,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 | 验证码/JWT/队列全异常但无明显报错           | P-08：`php/.env` 的 REDIS `PASSWORD =` 行为空（向导 redispwd 未写入）                                                                                                                         | 检查该行为空 → 确认 `REDIS_PASSWORD` 已注入后重跑 `20-install.sh`（其收口校验会拦截空口令）                                             |
 | 双前端域名 HTTPS 证书报错                   | P-05：免费证书 3 个月到期                                                                                                                                                                     | 按第 1.3 节季度续期步骤换证；用到期自查命令确认 `notAfter`                                                                              |
 | 安装向导 step2 可写性检测失败               | 宿主目录属主未交给 www-data（uid 33）                                                                                                                                                         | 重跑 `10-up.sh` 权限段，或手工 `sudo chown -R 33:33 php/runtime php/public/storage`（安装期还需 `php` 与 `php/public`，向导完成后收回） |
+| `20-install.sh` 报「容器 queue 未在运行」   | queue 安装前 crash-loop 属预期（无 `php/.env`）；早期版本脚本把 queue 误计入前置必检清单                                                                                                      | 仓库版已修复（必检清单仅 nginx/php/mysql/redis，脚本末尾自动 restart queue）；服务器旧副本可临时绕过：`sed -i 's/nginx php queue mysql redis/nginx php mysql redis/' scripts/server/20-install.sh` |
 | `10-up.sh` 构建卡在镜像/扩展拉取            | 00-preflight 的 WARN 级外网探测曾告警（Docker Hub / pecl.php.net 直连不通）                                                                                                                   | 首选在本机执行 `scripts/build-image.sh` 交叉构建并传输成品镜像（服务器零编译）；仅当确有 registry mirror/加速器时以 `FASTSHOP_FORCE_BUILD=1` 回退服务器本地构建 |
 | compose 输出出现 3307/6380 或 zz-dev.ini    | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入                                                                                                                                        | 立即 `$CF down`，此后一切命令用第 10 章的 `CF` 写法                                                                                     |
 | 深链刷新返回 404 状态码（内容正常）         | P-09：OSS 静态托管「错误文档响应码」未选 200                                                                                                                                                  | 回第 1.1 节补配，再跑 `cdn-refresh.sh`                                                                                                  |
