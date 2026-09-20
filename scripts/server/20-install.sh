@@ -8,7 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/preflight.sh
 source "${SCRIPT_DIR}/../lib/preflight.sh"
 
-DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
+# WR-04：export 兜底——缺失时 compose 插值会静默把宿主机 /php 挂进容器
+export DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
 cd "$DEPLOY_ROOT"
 BASE="http://127.0.0.1:${HTTP_PORT:-8080}"
 
@@ -58,37 +59,56 @@ echo "[ OK ] step2 环境检测全过"
 
 # --- 向导驱动：step3 JSON body 提交（字段名逐字固定，VERIFIED 自 install/index.php:376-396） ---
 # dbname 恒为 tigshop（P-03 上游 str_replace 缺陷使库名不可改）；redispwd 必须与 REDIS_PASSWORD 一致（P-08）
+# WR-01 守门：口令含双引号/反斜线会破坏 JSON 结构——口令应以 openssl rand -base64 24 生成（字母数字+/=，无此两字符）
+case "${DB_PASSWORD}${ADMIN_PASS}${REDIS_PASSWORD}" in
+  *'"'* | *\\*)
+    echo "[FAIL] 口令含双引号或反斜线，无法安全构造 step3 JSON——请用 openssl rand -base64 24 重新生成" >&2
+    exit 1
+    ;;
+esac
+# WR-02：JSON 经临时文件传递（-d @file），避免口令随 curl argv 在进程表明文暴露（step3 最长 300 秒）
+STEP3_JSON=$(mktemp "${TMPDIR:-/tmp}/fastshop-step3.XXXXXX.json")
+chmod 600 "$STEP3_JSON"
+cat > "$STEP3_JSON" <<EOF
+{
+  "dbname": "tigshop",
+  "dbhost": "mysql",
+  "dbport": "3306",
+  "dbuser": "tigshop",
+  "dbpwd": "${DB_PASSWORD}",
+  "account": "${ADMIN_USER}",
+  "password": "${ADMIN_PASS}",
+  "redishost": "redis",
+  "redisport": 6379,
+  "redispwd": "${REDIS_PASSWORD}",
+  "redisselect": 1
+}
+EOF
 step3_out=$(curl -sf --max-time 300 -X POST "$BASE/api/install/index?step=3" \
   -H 'Content-Type: application/json' \
-  -d "{
-    \"dbname\": \"tigshop\",
-    \"dbhost\": \"mysql\",
-    \"dbport\": \"3306\",
-    \"dbuser\": \"tigshop\",
-    \"dbpwd\": \"${DB_PASSWORD}\",
-    \"account\": \"${ADMIN_USER}\",
-    \"password\": \"${ADMIN_PASS}\",
-    \"redishost\": \"redis\",
-    \"redisport\": 6379,
-    \"redispwd\": \"${REDIS_PASSWORD}\",
-    \"redisselect\": 1
-  }") || { echo "[FAIL] step3 请求失败——执行 \$CF logs php 排查"; exit 1; }
+  -d @"$STEP3_JSON") || { rm -f "$STEP3_JSON"; echo "[FAIL] step3 请求失败——执行 \$CF logs php 排查"; exit 1; }
+rm -f "$STEP3_JSON"
 echo "$step3_out" | grep -q '"code":0' || { echo "[FAIL] step3 安装返回异常：${step3_out}"; exit 1; }
 echo "[ OK ] step3 安装完成（pure.sql 导入，管理员账号 ${ADMIN_USER}）"
 
 # --- 完成与收口（顺序固定，不可调换） ---
 # ① 收回安装期放开的两个目录属主（runtime/storage 保持 33:33 不动——运行期写入需要）
-sudo chown "$USER:$USER" php php/public
+#    WR-07：$USER 在非登录 shell 可能未设置（set -u 下猝死）——用 id -un/id -gn 取实际身份
+sudo chown "$(id -un):$(id -gn)" php php/public
 echo "[ OK ] php 与 php/public 属主已收回当前用户（runtime/storage 保持 33:33）"
 # ② install.lock 双保险（D-17）：向导正常会自写；缺失则以当前用户身份补锁（收回后 php/ 属当前用户，可写）
 [ -f php/install.lock ] || echo "manual install" > php/install.lock
 echo "[ OK ] install.lock 存在（向导自写或脚本补锁）"
 # ③ P-08：.env 的 REDIS 口令行非空
-grep -q "^PASSWORD =.\+" php/.env || { echo "[FAIL] P-08：php/.env 的 REDIS PASSWORD 行为空——排查向导 redispwd 传参与 REDIS_PASSWORD 注入"; exit 1; }
+#    CR-02：向导生成的 .env 继承 .example.env 的纯 CR 行尾（全文无 \n），grep 按 \n 分行永不命中——先把 CR 归一化为 LF
+tr '\r' '\n' < php/.env | grep -q "^PASSWORD =.\+" || { echo "[FAIL] P-08：php/.env 的 REDIS PASSWORD 行为空——排查向导 redispwd 传参与 REDIS_PASSWORD 注入"; exit 1; }
 echo "[ OK ] php/.env REDIS 口令行非空（P-08）"
-# ④ D-17：APP_DEBUG=false
-grep -q "^DEBUG = false" php/.env || { echo "[FAIL] php/.env 的 DEBUG 非 false（D-17 红线）——排查 .example.env 模板"; exit 1; }
+# ④ D-17：APP_DEBUG=false（同 CR-02，先归一化行尾）
+tr '\r' '\n' < php/.env | grep -q "^DEBUG = false" || { echo "[FAIL] php/.env 的 DEBUG 非 false（D-17 红线）——排查 .example.env 模板"; exit 1; }
 echo "[ OK ] php/.env DEBUG = false（D-17）"
+# ⑤ WR-09：.env 含 DB/Redis 口令与 JWT 密钥，向导写出为 0644 全局可读——收 600（属主为容器 www-data，需 sudo）
+sudo chmod 600 php/.env
+echo "[ OK ] php/.env 权限收紧为 600（WR-09）"
 
 echo ""
 echo "安装完成并已锁定。请继续执行 scripts/server/30-verify.sh"

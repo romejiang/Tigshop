@@ -8,7 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/preflight.sh
 source "${SCRIPT_DIR}/../lib/preflight.sh"
 
-DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
+# WR-04：export 兜底——compose 插值依赖环境变量可见性
+export DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
 cd "$DEPLOY_ROOT"
 BASE="http://127.0.0.1:${HTTP_PORT:-8080}"
 
@@ -61,10 +62,11 @@ else
 fi
 
 # ⑥ mysql 表计数 > 100（Phase 1 实测 pure.sql 导入 167 张表）
+# WR-05：命令替换在 set -e + pipefail 下，mysql 失败会让脚本无声猝死——尾部 || true 兜底，失败落入下方 FAIL 分支
 if [ -z "${DB_PASSWORD:-}" ]; then
   fail "DB_PASSWORD 未注入，无法执行 mysql 表计数探针"
 else
-  tables=$($CF exec -T mysql mysql -N -utigshop -p"$DB_PASSWORD" tigshop -e "SHOW TABLES;" 2>/dev/null | wc -l | tr -d ' ')
+  tables=$($CF exec -T mysql mysql -N -utigshop -p"$DB_PASSWORD" tigshop -e "SHOW TABLES;" 2>/dev/null | wc -l | tr -d ' ' || true)
   if [ "${tables:-0}" -gt 100 ] 2>/dev/null; then
     pass "mysql tigshop 库表计数 ${tables} > 100（pure.sql 167 张基线）"
   else
@@ -82,4 +84,4 @@ if [ "$FAILED" -ne 0 ]; then
   echo "验证未全部通过——按上述 [FAIL] 项排查后重跑本脚本"
   exit 1
 fi
-echo "七项验证全部 PASS——后端链路就绪，可继续手册「Caddy 反代与 HTTPS」章节"
+echo "七项验证全部 PASS——后端链路就绪，可继续手册「Caddy 追加 api 反代段（公网上线）」章节"

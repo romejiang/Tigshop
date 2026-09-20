@@ -8,7 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/preflight.sh
 source "${SCRIPT_DIR}/../lib/preflight.sh"
 
-DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
+# WR-04：export 兜底——缺失/未导出时 compose 插值会把宿主机 /php 静默挂进容器
+export DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/fastshop}"
 cd "$DEPLOY_ROOT"
 
 # --- 必需变量（引导：创建 DEPLOY_ROOT 内不入 git 的 .env.deploy，以 set -a; source .env.deploy; set +a 注入，手册「起栈」章节给模板） ---
