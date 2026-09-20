@@ -48,6 +48,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 | `scripts/cdn-refresh.sh`                | 本机     | aliyun CLI 刷新两个 CDN 加速域名                       |
 | `scripts/deploy-admin.sh`               | 本机     | Admin 一键发布：构建 → OSS 上传 → CDN 刷新              |
 | `scripts/deploy-h5.sh`                  | 本机     | H5 一键发布：构建 → OSS 上传 → CDN 刷新                 |
+| `scripts/deploy-server.sh`              | 本机     | 服务器端一键更新：rsync 推送代码 + 重启 php/queue       |
 | `scripts/lib/preflight.sh`              | 被引用   | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行 |
 | `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 8 章要追加进服务器 Caddyfile 的内容                 |
 | `scripts/acceptance-checklist.md`       | 验收用   | 全部部署完成后逐条勾选的端到端清单                     |
@@ -388,7 +389,13 @@ CF="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
 | 连数据库     | `$CF exec mysql mysql -uroot -p"$DB_ROOT_PASSWORD" tigshop`（先 `set -a; source .env.deploy; set +a`） | mysql 交互提示符                 |
 | 连 Redis     | `$CF exec redis redis-cli -a "$REDIS_PASSWORD"`                                                        | redis-cli 提示符，`ping` 得 PONG |
 
-**代码更新后的生效方式：** 本机改码 → 第 4 章 `push-code.sh` 增量上传 → 服务器执行 `$CF restart php queue`。生产 `zz-prod.ini` 的 opcache 不查时间戳，必须重启 php 容器才加载新代码；queue 的 listen 模式每任务起子进程，重启后与 php 同版。
+**代码更新后的生效方式（PHP 层）：** 本机改码后一条命令即可：
+
+```bash
+./scripts/deploy-server.sh    # = push-code.sh（rsync 增量）+ 远端重启 php/queue
+```
+
+（分步等价写法：第 4 章 `push-code.sh` 增量上传 → 服务器执行 `$CF restart php queue`。）生产 `zz-prod.ini` 的 opcache 不查时间戳，必须重启 php 容器才加载新代码；queue 的 listen 模式每任务起子进程，重启后与 php 同版。**若改动含 `docker/nginx` 配置文件（如 prod.conf），另需在服务器执行 `$CF restart nginx`**（见第 12 章排查附录对应条目）。
 
 **路由诊断对照探针法（Phase 1 实证模式）：** ThinkPHP 开了 `url_route_must`，**未知路由也渲染 500 而非 404**——看到一个 500 不要直接断定控制器异常。用对照探针区分：
 
