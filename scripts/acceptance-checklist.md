@@ -6,8 +6,8 @@
 ## 一、服务器侧（在服务器执行）
 
 - [ ] `./scripts/server/30-verify.sh` 七项全 PASS（五容器 running / shop API code:0 / 向导重访「已安装」/ `/install/index.php` 404 / redis 认证 PONG / mysql 表计数 > 100 / queue 日志无持续报错），末行打印「七项验证全部 PASS」
-- [ ] `curl -sI https://api.shop.everythingisnumber.cn/api/common/config/base` 返回 **200**（DEPLOY-02 的 api 侧 + DEPLOY-05 的可访问性）
-- [ ] `curl -vI https://api.shop.everythingisnumber.cn/api/common/config/base` 输出可见有效证书链（subject/issuer 正常，curl 无证书报错）——Caddy 自动签发生效
+- [ ] `curl -s -o /dev/null -w '%{http_code}\n' https://api.shop.everythingisnumber.cn/api/common/config/base` 返回 **200**（DEPLOY-02 的 api 侧 + DEPLOY-05 的可访问性；探针用 GET——`-I`/HEAD 在 `url_route_must` 下不匹配 GET 路由会渲染 500，属框架行为）
+- [ ] `curl -v -o /dev/null https://api.shop.everythingisnumber.cn/api/common/config/base` 输出可见有效证书链（subject/issuer 正常，curl 无证书报错）——Caddy 自动签发生效
 
 ## 二、前端侧（任意浏览器，建议无痕窗口）
 

@@ -298,11 +298,13 @@ sudo systemctl reload caddy                      # 分支二：systemd 托管
 - **验证方法（本机执行，此时必须为 200）：**
 
 ```bash
-curl -sI https://api.shop.everythingisnumber.cn/api/common/config/base
-curl -vI https://api.shop.everythingisnumber.cn/api/common/config/base   # 查看证书链
+curl -s -o /dev/null -w '%{http_code}\n' https://api.shop.everythingisnumber.cn/api/common/config/base   # 状态码，必须 200
+curl -v -o /dev/null https://api.shop.everythingisnumber.cn/api/common/config/base   # 查看证书链（subject/issuer）
 ```
 
 栈已起、已安装，第一个命令必须返回 **200**；第二个命令输出含有效证书链（subject/issuer 正常、curl 无证书报错）。若 502：回第 5 章查容器状态；若证书报错：查 DNS 是否真已生效（P-06）。
+
+**注意探针一律用 GET，不要用 `-I`（HEAD）**：ThinkPHP 开了 `url_route_must`，路由仅以 GET 注册（框架不给 HEAD 做映射），HEAD 请求不匹配任何路由会渲染 **500**——那是框架行为，不代表服务异常（安装向导等 nginx 层直答的路径不受此限）。
 
 - **回滚：** 从 Caddyfile 删掉追加的段 → 再次 `validate` + `reload`。
 
@@ -413,6 +415,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 | compose 输出出现 3307/6380 或 zz-dev.ini    | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入                                                                                                                                        | 立即 `$CF down`，此后一切命令用第 10 章的 `CF` 写法                                                                                     |
 | 深链刷新返回 404 状态码（内容正常）         | P-09：OSS 静态托管「错误文档响应码」未选 200                                                                                                                                                  | 回第 1.1 节补配，再跑 `cdn-refresh.sh`                                                                                                  |
 | 部署后 API 500，不确定路由还是代码          | ThinkPHP `url_route_must` 下未知路由也 500                                                                                                                                                    | 用第 10 章对照探针法区分                                                                                                                |
+| 公网 `curl -sI`（HEAD）返回 500，GET 正常   | ThinkPHP 路由仅以 GET 注册、框架不给 HEAD 做映射，`url_route_must` 下 HEAD 不匹配任何路由渲染 500                                                                                              | 属框架行为，非服务异常；探针一律用 GET（`curl -s -o /dev/null -w '%{http_code}'`），见第 8 章与验收清单                                |
 | 改了 `.env.deploy` 的 DB 口令但应用连不上库 | IN-07：MySQL 口令首初始化定型，改 env 不改库                                                                                                                                                  | 进容器 `ALTER USER` 同步，或全新库 `down -v` 后重建（第 5 章说明）                                                                      |
 
 ---
