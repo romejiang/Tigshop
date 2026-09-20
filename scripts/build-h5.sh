@@ -35,11 +35,15 @@ cd "$APP_DIR"
 npm ci
 npm run build:h5
 
-# --- 验证：产物存在且非空 ---
+# --- 验证：产物存在且非空 + 产物 js 抽查 API 域名注入成功（与 build-admin.sh 对称，IN-01） ---
 cd "$REPO_ROOT"
 [ -s "view/Tigshop-Uniapp/dist/build/h5/index.html" ] \
   || { echo "[FAIL] 产物 view/Tigshop-Uniapp/dist/build/h5/index.html 不存在或为空——构建异常" >&2; exit 1; }
-echo "[OK] 产物验证通过：dist/build/h5/index.html 存在且非空"
+if ! grep -rq --include='*.js' 'api\.shop\.everythingisnumber\.cn' "view/Tigshop-Uniapp/dist/build/h5"; then
+  echo "[FAIL] 产物 js 中未抽查到 api.shop.everythingisnumber.cn——API 地址未注入，请检查 ${ENV_FILE}" >&2
+  exit 1
+fi
+echo "[OK] 产物验证通过：dist/build/h5/index.html 存在且非空；产物 js 已抽查到 API 域名注入"
 
 echo ""
 echo "H5 构建完成，产物目录：view/Tigshop-Uniapp/dist/build/h5/"
