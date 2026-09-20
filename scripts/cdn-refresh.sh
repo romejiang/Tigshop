@@ -13,7 +13,10 @@ set -euo pipefail
 # --- 前置检查：aliyun CLI 可用且 profile everything 已配置 ---
 command -v aliyun >/dev/null 2>&1 \
   || { echo "[FAIL] 缺少 aliyun CLI——请按 scripts/README.md 前端发布章节安装并配置" >&2; exit 1; }
-aliyun configure list 2>/dev/null | grep -q 'everything' \
+# 注：此处不用 `aliyun ... | grep -q`（pipefail 下 grep 命中即退、上游进程收 SIGPIPE 被杀，
+# 管道判失败导致偶发误报——UAT 实证）。先捕获输出，再以 printf（内建）管道判定。
+ALIYUN_PROFILES=$(aliyun configure list 2>/dev/null || true)
+printf '%s' "$ALIYUN_PROFILES" | grep -q 'everything' \
   || { echo "[FAIL] aliyun CLI 未配置 profile everything——请先执行 aliyun configure --profile everything（见 scripts/README.md 前端发布章节）" >&2; exit 1; }
 echo "[OK] 前置检查通过：aliyun CLI / profile everything 齐备（D-16）"
 
