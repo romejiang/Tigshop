@@ -166,14 +166,20 @@ sudo dnf install -y rsync
 
 ## 4. 代码上传（本机，push-code.sh）
 
-**先预演、再实跑。** 两个必需变量按你实际情况注入（不要写进任何文件）：
+**变量配置（一次写好，此后免 export）：** 在仓库根创建 `.env.local`（已被 `.gitignore` 的 `*.local` 与 rsync 的 `.env*` 排除双重覆盖——**不入 git、不上服务器**，仅本机脚本读取）：
 
 ```bash
-export SERVER_HOST='<服务器公网 IP>'
-export DEPLOY_USER='<SSH 登录用户>'
+cd /Users/stephen/Projects/202609/fastshop
+cat > .env.local <<'EOF'
+SERVER_HOST=<你的 SSH 别名或服务器 IP>
+DEPLOY_USER=<SSH 登录用户>
+EOF
+chmod 600 .env.local
 ```
 
-**第一步：`--dry-run` 预演，核对排除清单（P-07）：**
+`push-code.sh` / `deploy-server.sh` / `build-image.sh` 会自动读取该文件；如需临时覆盖，仍可直接 `export SERVER_HOST=...`（已显式 export 的值优先于文件）。
+
+**先预演、再实跑：**
 
 ```bash
 ./scripts/push-code.sh --dry-run
