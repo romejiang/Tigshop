@@ -31,10 +31,16 @@ echo "--- [1/2] rsync 增量推送（排除运行态文件，见 push-code.sh）
 "$SCRIPT_DIR/push-code.sh"
 
 echo "--- [2/2] 服务器重启 php/queue（opcache 不查时间戳，须重启才加载新代码） ---"
-# 只重启 php/queue 两个应用运行时容器：不碰 nginx/mysql/redis，无数据面影响；
-# ~ 由远端 shell 展开，与 push-code 的 rsync 目标约定一致
-ssh -o ConnectTimeout=5 "${DEPLOY_USER}@${SERVER_HOST}" \
-  "cd ${DEPLOY_ROOT} && docker compose -f docker-compose.yml -f docker-compose.prod.yml restart php queue"
+# 只重启 php/queue 两个应用运行时容器：不碰 nginx/mysql/redis，无数据面影响。
+# 必须先 source .env.deploy：非交互 ssh 会话不加载该文件，缺 DB_*/REDIS_PASSWORD/DEPLOY_ROOT 时
+# compose 插值会直接报「required variable missing」而失败（UAT 实证）。
+# ~ 由远端 shell 展开，与 push-code 的 rsync 目标约定一致。
+REMOTE_SCRIPT="set -e
+cd ${DEPLOY_ROOT}
+test -f .env.deploy || { echo '[FAIL] 服务器缺 .env.deploy——见手册第 5 章'; exit 1; }
+set -a; . ./.env.deploy; set +a
+docker compose -f docker-compose.yml -f docker-compose.prod.yml restart php queue"
+ssh -o ConnectTimeout=5 "${DEPLOY_USER}@${SERVER_HOST}" "$REMOTE_SCRIPT"
 
 echo ""
 echo "服务器端更新完成。验证（探针用 GET，勿用 -I——HEAD 在 url_route_must 下渲染 500）："
