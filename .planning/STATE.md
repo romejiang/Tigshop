@@ -4,10 +4,10 @@ current_phase: 02
 current_phase_name: 服务器 Docker 化部署
 status: verifying
 stopped_at: Completed 02-03-PLAN.md（Phase 2 全部 3 计划交付，待用户执行部署与验收）
-last_updated: "2026-09-20T13:31:50.080Z"
-last_activity: 2026-09-20
+last_updated: "2026-09-20T18:04:25.567Z"
+last_activity: 2026-09-21
 last_activity_desc: Phase 02 execution started
-state_head: 232c773ba513067ecdae5bdf2ab8c82626e6f1e6
+state_head: 7fd6457d69f4b0a2fc90c2e391cc724f3fa720f7
 progress:
   total_phases: 2
   completed_phases: 1
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 Phase: 02 (服务器 Docker 化部署) — EXECUTING
 Plan: 3 of 3
 Status: Phase complete — ready for verification
-Last activity: 2026-09-20 — Phase 02 execution started
+Last activity: 2026-09-21 - Completed quick task 260921-1bv: 服务器零编译部署（PHP 成品镜像 Mac 交叉构建 + SSH 流传输）
 
 Progress: [█████░░░░░] 50%
 
@@ -99,6 +99,13 @@ None yet.
 - [Phase 2] 微信支付配置属 v2，本里程碑不涉及；部署架构需不阻碍后续支付回调公网可达
 - [Phase 2 承接] Phase 1 延期项 D-02（pecl redis 锁版）、D-03（nginx API 正则锚定）、IN-01..03（弱默认口令/docroot PHP 执行/Redis 无认证——仅生产暴露成立）在生产部署层处理，均不触碰源码
 - [持续] 代码级隐患（JWT 硬编码、CORS `*`、默认凭据）按"先用后改"策略暂缓，已记录在 `.planning/codebase/CONCERNS.md` 备查——约束已澄清为最小改动而非冻结，需要时可直接小改
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260921-1bv | 服务器零编译部署：PHP 成品镜像 Mac 交叉构建 + SSH 流传输，compose 从 build 改为引用预构建镜像 | 2026-09-21 | 910a8f1b | [260921-1bv-php-mac-ssh-compose-build](./quick/260921-1bv-php-mac-ssh-compose-build/) |
+| 2 | 20-install 前置检查误纳 queue 致全新安装卡死：必检改四容器 + 收口 restart queue 自愈（UAT 实机发现） | 2026-09-20 | 7fd6457d | — |
 
 ## Deferred Items
 

@@ -51,13 +51,21 @@ echo "$step1_out" | grep -q '"code":0' || { echo "[FAIL] step1 返回异常：${
 echo "[ OK ] step1 协议页通过"
 
 # --- 向导驱动：step2 环境检测（17 项，含目录可写） ---
+# swoole_ext 为提示项：think-swoole 仅在启用 swoole 运行时才需要，php-fpm 模式不依赖它
+#（Phase 1 本地安装同样未装 swoole 且全流程走通；install/index.php:311-325 无条件列出该项）；step3 服务端不校验 step2。
+# 门禁只对「非 swoole_ext」的未通过项报错。
 step2_out=$(curl -sf --max-time 30 "$BASE/api/install/index?step=2") || { echo "[FAIL] step2 请求失败"; exit 1; }
-if echo "$step2_out" | grep -q '"status":false'; then
-  echo "[FAIL] step2 环境检测存在未通过项：" >&2
+step2_fail=$(echo "$step2_out" | grep -o '{"name":"[^"]*","code":"[^"]*","status": *false' || true)
+step2_blocking=$(printf '%s' "$step2_fail" | grep -v 'swoole_ext' || true)
+if [ -n "$step2_blocking" ]; then
+  echo "[FAIL] step2 环境检测存在未通过项（非 swoole）：$step2_blocking" >&2
   echo "$step2_out" >&2
   exit 1
 fi
-echo "[ OK ] step2 环境检测全过"
+if printf '%s' "$step2_fail" | grep -q 'swoole_ext'; then
+  echo "[INFO] swoole 扩展未安装（提示项：php-fpm 模式不需要 think-swoole，不受影响）"
+fi
+echo "[ OK ] step2 环境检测全过（swoole 提示项除外）"
 
 # --- 向导驱动：step3 JSON body 提交（字段名逐字固定，VERIFIED 自 install/index.php:376-396） ---
 # dbname 恒为 tigshop（P-03 上游 str_replace 缺陷使库名不可改）；redispwd 必须与 REDIS_PASSWORD 一致（P-08）
