@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # FastShop 服务器起栈（Phase 2 新增资产）
 # 依据：.planning/phases/02-docker/02-RESEARCH.md Pattern 1 + Pitfall P-01 + 02-CONTEXT.md D-04/D-19
-# 执行位置：【服务器】；幂等：重跑 = 重建无变化镜像层 + 重启容器 + 目录权限重申，无数据破坏
+# 执行位置：【服务器】；幂等：重跑 = 复用预构建镜像 + 重启容器 + 目录权限重申，无数据破坏
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,8 +29,18 @@ if $CF config 2>/dev/null | grep -Eq 'zz-dev\.ini|"3307"|"6380"|:3307:3306|:6380
 fi
 echo "[ OK ] override 未混入（P-01 预检通过，双 -f 钉死生效）"
 
-# --- 起栈（双 -f 钉死，关闭 override 自动发现） ---
-$CF up -d --build
+# --- 起栈（双 -f 钉死；服务器零编译——镜像存在性门，缺失即拒绝并指向本机 build-image.sh） ---
+PHP_IMAGE="${PHP_IMAGE:-fastshop-php:8.3-fpm-redis6.3.0}"
+if [ "${FASTSHOP_FORCE_BUILD:-}" = "1" ]; then
+  echo "[WARN] FASTSHOP_FORCE_BUILD=1——回退服务器本地构建（要求已配 registry mirror/加速器，见手册故障排查附录）"
+  $CF up -d --build
+elif docker image inspect "$PHP_IMAGE" >/dev/null 2>&1; then
+  echo "[ OK ] 预构建镜像 ${PHP_IMAGE} 已存在——服务器零编译起栈"
+  $CF up -d
+else
+  echo "[FAIL] 服务器无镜像 ${PHP_IMAGE}——先在本机 Mac 执行 scripts/build-image.sh 构建并传输（确有 registry mirror/加速器的环境可 FASTSHOP_FORCE_BUILD=1 回退服务器本地构建）" >&2
+  exit 1
+fi
 
 # --- 轮询 mysql healthy（最多 90 秒） ---
 echo "等待 mysql healthy（最多 90 秒）..."

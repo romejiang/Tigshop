@@ -15,12 +15,16 @@ services:
       - ${DEPLOY_ROOT}/docker/nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro
 
   php:
+    # 服务器零编译：镜像由本机 scripts/build-image.sh 交叉构建并 SSH 流传输预载（linux/amd64）；image 与 base 的 build 共存时，up（不带 --build）在镜像已存在时直接用本地镜像不编译
+    # 镜像缺失时 10-up.sh 会拒绝起栈并指向 build-image.sh；PHP_IMAGE 可覆盖同名 tag
+    image: ${PHP_IMAGE:-fastshop-php:8.3-fpm-redis6.3.0}
     restart: unless-stopped
     volumes:
       - ${DEPLOY_ROOT}/php:/var/www/html
       - ${DEPLOY_ROOT}/docker/php/zz-prod.ini:/usr/local/etc/php/conf.d/zz-prod.ini:ro
 
   queue:
+    image: ${PHP_IMAGE:-fastshop-php:8.3-fpm-redis6.3.0}
     restart: unless-stopped
     volumes:
       - ${DEPLOY_ROOT}/php:/var/www/html
