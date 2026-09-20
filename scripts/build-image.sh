@@ -4,6 +4,21 @@
 # 执行位置：【本机 Mac】；幂等：镜像层缓存，重跑仅构建/传输差异层；回滚：服务器 docker rmi 同名镜像
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# --- 本地便捷配置（仓库根 .env.local：gitignore 的 *.local 与 rsync 的 .env* 双重排除，不入 git、不上服务器） ---
+# 一次写好 SERVER_HOST / DEPLOY_USER 即免去每次 export；已显式设置的环境变量优先，文件仅填补未设置项
+ENV_LOCAL="${SCRIPT_DIR}/../.env.local"
+if [ -f "$ENV_LOCAL" ]; then
+  while IFS= read -r _line; do
+    case "$_line" in ''|\#*) continue ;; esac
+    _key="${_line%%=*}"
+    if [ -n "${!_key:-}" ]; then continue; fi
+    export "$_line"
+  done < "$ENV_LOCAL"
+  unset _line _key
+fi
+
 # --- 必需变量（D-00：脚本进 public 仓库，IP/密码/密钥一律占位不写死） ---
 : "${SERVER_HOST:?必须设置 SERVER_HOST（服务器地址，见手册「代码上服务器」章节）}"
 : "${DEPLOY_USER:?必须设置 DEPLOY_USER（SSH 登录用户，见手册「代码上服务器」章节）}"
