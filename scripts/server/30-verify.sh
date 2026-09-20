@@ -28,7 +28,9 @@ for svc in nginx php queue mysql redis; do
 done
 
 # ② shop API 探针（DEPLOY-06 核心可观测断言）
-if curl -s --max-time 10 "$BASE/api/common/config/base" | grep -q '"code":0'; then
+# 注：不用 `curl ... | grep -q`（pipefail 下 grep 命中即退 SIGPIPE 上游致误报——与 cdn-refresh 同因）
+base_resp=$(curl -s --max-time 10 "$BASE/api/common/config/base" || true)
+if printf '%s' "$base_resp" | grep -q '"code":0'; then
   pass "shop API /api/common/config/base 返回 code:0"
 else
   fail "shop API /api/common/config/base 探针异常（\$CF logs nginx php 排查）"
@@ -57,7 +59,9 @@ fi
 if [ -z "${REDIS_PASSWORD:-}" ]; then
   fail "REDIS_PASSWORD 未注入，无法执行 redis 认证探针（set -a; source .env.deploy; set +a 后重跑）"
 else
-  if $CF exec -T redis redis-cli -a "$REDIS_PASSWORD" ping 2>/dev/null | grep -q PONG; then
+  # 注：不用 `$CF exec ... | grep -q`（pipefail 下 grep 命中即退 SIGPIPE 上游致误报——与 cdn-refresh 同因）
+  pong=$($CF exec -T redis redis-cli -a "$REDIS_PASSWORD" ping 2>/dev/null || true)
+  if printf '%s' "$pong" | grep -q PONG; then
     pass "redis-cli 认证 ping 得 PONG（IN-03 认证链路）"
   else
     fail "redis 认证 ping 失败——REDIS_PASSWORD 与容器 requirepass 不一致"

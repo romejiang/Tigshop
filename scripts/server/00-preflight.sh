@@ -44,7 +44,9 @@ fi
 # 4. HTTP_PORT（默认 8080）未被非 fastshop 进程占用（D-04 基线：fastshop nginx 绑 127.0.0.1:$HTTP_PORT）
 HTTP_PORT="${HTTP_PORT:-8080}"
 if ss -ltn 2>/dev/null | awk -v port="$HTTP_PORT" '$4 ~ ":"port"$" {found=1} END {exit !found}'; then
-  if docker ps --filter "name=fastshop-nginx" --format '{{.Names}}' 2>/dev/null | grep -q .; then
+  # 注：不用 `docker ps | grep -q .`（pipefail 下 grep 提前退出 SIGPIPE 上游致误判——与 cdn-refresh 同因）
+  fastshop_nginx=$(docker ps --filter "name=fastshop-nginx" --format '{{.Names}}' 2>/dev/null || true)
+  if [ -n "$fastshop_nginx" ]; then
     say_info "${HTTP_PORT} 已被 fastshop-nginx 容器占用（重跑场景，幂等通过）"
   else
     say_fail "${HTTP_PORT} 被非 fastshop 进程占用，fastshop nginx 无法绑定（D-04）：$(ss -ltnp 2>/dev/null | grep ":${HTTP_PORT}" || echo '（无权限查看进程名）')"
