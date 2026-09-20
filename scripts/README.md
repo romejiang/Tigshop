@@ -20,7 +20,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
   → DNS 配置（第 2 章；仅第 8 章 Caddy 依赖其生效，第 3–7 章服务器作业不等它）
   → 服务器 00-preflight 探测（第 3 章）
   → 本机 push-code 代码上传（第 4 章）
-  → 服务器 env + 10-up 起栈（第 5 章）
+  → 本机 build-image.sh 镜像准备 + 服务器 env + 10-up 起栈（第 5 章）
   → 20-install 安装向导初始化数据库（第 6 章）
   → 30-verify 七项验证（第 7 章）
   → Caddyfile 追加 api 反代段并 reload——公网上线（第 8 章，最后才做）
@@ -34,20 +34,21 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 
 **脚本总表：**
 
-| 脚本 | 执行位置 | 用途 |
-|------|---------|------|
-| `scripts/server/00-preflight.sh` | 服务器 | 部署前环境只读探测（FAIL 级不过即拒绝继续） |
-| `scripts/push-code.sh` | 本机 | rsync 增量直传代码到服务器（先 `--dry-run` 预演） |
-| `scripts/server/10-up.sh` | 服务器 | 显式双 -f 构建并起栈五容器 |
-| `scripts/server/20-install.sh` | 服务器 | curl 驱动安装向导 step1→2→3 + 锁定校验 |
-| `scripts/server/30-verify.sh` | 服务器 | 七项只读探针验证部署结果 |
-| `scripts/build-admin.sh` | 本机 | Admin 生产构建（守门断言先行） |
-| `scripts/build-h5.sh` | 本机 | H5 生产构建（守门断言先行） |
-| `scripts/oss-upload.sh` | 本机 | ossutil64 增量同步产物到两个 bucket |
-| `scripts/cdn-refresh.sh` | 本机 | aliyun CLI 刷新两个 CDN 加速域名 |
-| `scripts/lib/preflight.sh` | 被引用 | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行 |
-| `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 8 章要追加进服务器 Caddyfile 的内容 |
-| `scripts/acceptance-checklist.md` | 验收用 | 全部部署完成后逐条勾选的端到端清单 |
+| 脚本                                    | 执行位置 | 用途                                                   |
+| --------------------------------------- | -------- | ------------------------------------------------------ |
+| `scripts/server/00-preflight.sh`        | 服务器   | 部署前环境只读探测（FAIL 级不过即拒绝继续）            |
+| `scripts/push-code.sh`                  | 本机     | rsync 增量直传代码到服务器（先 `--dry-run` 预演）      |
+| `scripts/build-image.sh`                | 本机     | 交叉构建 PHP 成品镜像（linux/amd64）并 SSH 流传输到服务器 |
+| `scripts/server/10-up.sh`               | 服务器   | 显式双 -f 构建并起栈五容器                             |
+| `scripts/server/20-install.sh`          | 服务器   | curl 驱动安装向导 step1→2→3 + 锁定校验                 |
+| `scripts/server/30-verify.sh`           | 服务器   | 七项只读探针验证部署结果                               |
+| `scripts/build-admin.sh`                | 本机     | Admin 生产构建（守门断言先行）                         |
+| `scripts/build-h5.sh`                   | 本机     | H5 生产构建（守门断言先行）                            |
+| `scripts/oss-upload.sh`                 | 本机     | ossutil64 增量同步产物到两个 bucket                    |
+| `scripts/cdn-refresh.sh`                | 本机     | aliyun CLI 刷新两个 CDN 加速域名                       |
+| `scripts/lib/preflight.sh`              | 被引用   | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行 |
+| `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 8 章要追加进服务器 Caddyfile 的内容                 |
+| `scripts/acceptance-checklist.md`       | 验收用   | 全部部署完成后逐条勾选的端到端清单                     |
 
 ---
 
@@ -75,9 +76,9 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 
 CDN 控制台创建（或复用）两个加速域名：
 
-| 加速域名 | 源站类型 | 源站 |
-|---------|---------|------|
-| `h5.shop.everythingisnumber.cn` | **OSS 域名** | `h5-shop-yang` 的 OSS 域名 |
+| 加速域名                           | 源站类型     | 源站                          |
+| ---------------------------------- | ------------ | ----------------------------- |
+| `h5.shop.everythingisnumber.cn`    | **OSS 域名** | `h5-shop-yang` 的 OSS 域名    |
 | `admin.shop.everythingisnumber.cn` | **OSS 域名** | `admin-shop-yang` 的 OSS 域名 |
 
 - 源站类型务必选「OSS 域名」（控制台默认会正确带出回源 Host；手工改过回源 Host 导致 404/403 时回查此处）。
@@ -108,10 +109,10 @@ echo | openssl s_client -servername h5.shop.everythingisnumber.cn -connect h5.sh
 
 ## 2. DNS 配置（你的 DNS 控制台）
 
-| 记录 | 类型 | 值 |
-|------|------|----|
-| `api.shop.everythingisnumber.cn` | A | 服务器公网 IP |
-| `h5.shop.everythingisnumber.cn` | CNAME | 阿里云 CDN 为 h5 加速域名分配的 CNAME 值 |
+| 记录                               | 类型  | 值                                          |
+| ---------------------------------- | ----- | ------------------------------------------- |
+| `api.shop.everythingisnumber.cn`   | A     | 服务器公网 IP                               |
+| `h5.shop.everythingisnumber.cn`    | CNAME | 阿里云 CDN 为 h5 加速域名分配的 CNAME 值    |
 | `admin.shop.everythingisnumber.cn` | CNAME | 阿里云 CDN 为 admin 加速域名分配的 CNAME 值 |
 
 - **本章之后即可并行推进：** 第 3–7 章全部是服务器侧/本机侧作业，**不依赖 DNS 生效**——配好记录后不必等待，直接进第 3 章，DNS 传播时间与服务器作业天然重叠。只有第 8 章（Caddy）和第 9 章（前端实测）需要 DNS 已生效。
@@ -141,7 +142,7 @@ cd ~/fastshop 2>/dev/null || mkdir -p ~/fastshop && cd ~/fastshop
 ./scripts/server/00-preflight.sh
 ```
 
-- **预期输出：** FAIL 级六项（docker ≥ 20 / compose v2 / 磁盘 ≥ 10G / 8080 空闲或是 fastshop 容器占用 / rsync 存在 / Caddy 运行中）全 `[ OK ]`，脚本末行打印「preflight 全部 FAIL 级检查通过」。WARN 级（Docker Hub 与 pecl.php.net 外网可达性、sudo 可用性）仅提示不阻断——若外网探测 WARN，请先配好 registry mirror/加速器，否则第 5 章构建会卡在镜像/扩展拉取。
+- **预期输出：** FAIL 级六项（docker ≥ 20 / compose v2 / 磁盘 ≥ 10G / 8080 空闲或是 fastshop 容器占用 / rsync 存在 / Caddy 运行中）全 `[ OK ]`，脚本末行打印「preflight 全部 FAIL 级检查通过」。WARN 级（Docker Hub 与 pecl.php.net 外网可达性、sudo 可用性）仅提示不阻断——外网 WARN 不影响默认路径（镜像在本机构建传输）；仅当打算用 `FASTSHOP_FORCE_BUILD=1` 在服务器本地构建时才需先配 registry mirror/加速器。
 - **Caddy 探测输出请记下**：preflight 会打印 Caddy 配置文件路径（`--config` 参数）与托管方式（systemd 或直管）——第 8 章追加反代段时要用。
 - **rsync 缺失的兜底（FAIL 项会提示）：**
 
@@ -183,6 +184,18 @@ export DEPLOY_USER='<SSH 登录用户>'
 
 ## 5. 服务器 env 与起栈（服务器，10-up.sh）
 
+**第 0 步：镜像准备（本机 Mac 执行，服务器零编译）**
+
+```bash
+./scripts/build-image.sh
+```
+
+`SERVER_HOST`/`DEPLOY_USER` 复用第 4 章的 export 注入，不要写进任何文件。
+
+- **原理：** 本机 Mac 用 buildx 交叉构建 linux/amd64 成品镜像，`docker save | gzip` 经 SSH 流到服务器 `gunzip | docker load`，服务器全程零编译。
+- **预期输出与验证：** 脚本末行提示后到服务器执行 `docker images | grep fastshop-php`，应见 `fastshop-php:8.3-fpm-redis6.3.0`。
+- **耗时提示：** 首次构建数分钟、传输视上行带宽；镜像层缓存，重跑仅传差异层。
+
 **第一步：创建 `.env.deploy`**（在服务器 `~/fastshop` 下；该文件**永不入 git**，且 push-code 的 `.env*` 排除规则天然不上传、不覆盖）：
 
 ```bash
@@ -211,8 +224,8 @@ set -a; source .env.deploy; set +a
 ./scripts/server/10-up.sh
 ```
 
-- **前置与防护（脚本内置）：** 三个数据库/Redis 口令缺失即拒绝执行；`docker-compose.prod.yml` 缺失即提示先回第 4 章推代码；起栈前先跑 `config` 预检，检出本地 override 痕迹（3307/6380 端口或 zz-dev.ini）即拒绝起栈（P-01 双保险）。
-- **预期输出：** `[ OK ] override 未混入（P-01 预检通过，双 -f 钉死生效）` → 构建与拉镜像（首次较久）→ `[ OK ] mysql healthy` → **五容器状态表**（nginx / php / queue / mysql / redis）→ `[ OK ] php/runtime 与 php/public/storage 已属 www-data(33:33)`。
+- **前置与防护（脚本内置）：** 三个数据库/Redis 口令缺失即拒绝执行；`docker-compose.prod.yml` 缺失即提示先回第 4 章推代码；起栈前先跑 `config` 预检，检出本地 override 痕迹（3307/6380 端口或 zz-dev.ini）即拒绝起栈（P-01 双保险）。服务器无预构建镜像时 10-up.sh 拒绝执行并提示先在本机执行 scripts/build-image.sh；`FASTSHOP_FORCE_BUILD=1` 仅供已配 registry mirror/加速器的环境回退服务器本地构建。
+- **预期输出：** `[ OK ] override 未混入（P-01 预检通过，双 -f 钉死生效）` → `[ OK ] 预构建镜像 fastshop-php:8.3-fpm-redis6.3.0 已存在——服务器零编译起栈` → `[ OK ] mysql healthy` → **五容器状态表**（nginx / php / queue / mysql / redis）→ `[ OK ] php/runtime 与 php/public/storage 已属 www-data(33:33)`。
 - **权限段说明（为什么必须 chown）：** Linux 服务器 bind mount 没有 macOS Docker Desktop 的所有权虚拟化——php-fpm 以容器内 www-data（uid/gid 33）身份写运行日志/缓存（`php/runtime`）与用户上传文件（`php/public/storage`），首跑前必须把两目录属主交给 33:33。两目录已在 push-code 排除清单中，chown 不影响后续代码同步。
 - **已知预期现象：** queue 容器在安装完成（第 6 章）前可能 crash-loop，属正常——Phase 1 已实证安装后自愈，无需处理。
 - **验证方法：** 脚本退出码 0 且五容器状态表全部为 running（queue 可能 Restarting，预期内）。
@@ -259,6 +272,7 @@ set -a; source .env.deploy; set +a   # redis/mysql 探针需要 REDIS_PASSWORD/D
 **这是把后端暴露到公网的一步——故意排在安装锁定之后（见第 0 章 CR-01 说明）。**
 
 **前置（两个都必须满足）：**
+
 1. DNS A 记录已生效——本机 `dig +short api.shop.everythingisnumber.cn` 返回服务器公网 IP（P-06）。
 2. 第 5–7 章已完成：栈在跑、`php/install.lock` 存在（安装向导已对任何人关闭）。
 
@@ -289,6 +303,7 @@ curl -vI https://api.shop.everythingisnumber.cn/api/common/config/base   # 查�
 ```
 
 栈已起、已安装，第一个命令必须返回 **200**；第二个命令输出含有效证书链（subject/issuer 正常、curl 无证书报错）。若 502：回第 5 章查容器状态；若证书报错：查 DNS 是否真已生效（P-06）。
+
 - **回滚：** 从 Caddyfile 删掉追加的段 → 再次 `validate` + `reload`。
 
 ---
@@ -331,6 +346,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://h5.shop.everythingisnumber.cn/p
 ```
 
 三个都必须返回 **200**（深链返回 404 状态码 = 第 1.1 节「错误文档响应码 200」漏配，回该节修正后再跑一次 `cdn-refresh.sh`）。无痕窗口打开两个域名确认渲染正常。
+
 - **回滚：** OSS 控制台回退历史版本，或本机 git 检出旧版本后重跑 build → oss-upload → cdn-refresh 重新上传旧产物并刷新。
 
 ---
@@ -345,13 +361,13 @@ CF="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
 
 五类调试入口：
 
-| 目的 | 命令 | 预期 |
-|------|------|------|
-| 容器状态 | `$CF ps` | 五容器状态表 |
-| 看日志 | `$CF logs -f nginx`（可换 php / queue / mysql / redis） | 滚动日志，Ctrl-C 退出 |
-| 进容器 shell | `$CF exec php bash` | 进入 php 容器（`exit` 退出） |
-| 连数据库 | `$CF exec mysql mysql -uroot -p"$DB_ROOT_PASSWORD" tigshop`（先 `set -a; source .env.deploy; set +a`） | mysql 交互提示符 |
-| 连 Redis | `$CF exec redis redis-cli -a "$REDIS_PASSWORD"` | redis-cli 提示符，`ping` 得 PONG |
+| 目的         | 命令                                                                                                   | 预期                             |
+| ------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| 容器状态     | `$CF ps`                                                                                               | 五容器状态表                     |
+| 看日志       | `$CF logs -f nginx`（可换 php / queue / mysql / redis）                                                | 滚动日志，Ctrl-C 退出            |
+| 进容器 shell | `$CF exec php bash`                                                                                    | 进入 php 容器（`exit` 退出）     |
+| 连数据库     | `$CF exec mysql mysql -uroot -p"$DB_ROOT_PASSWORD" tigshop`（先 `set -a; source .env.deploy; set +a`） | mysql 交互提示符                 |
+| 连 Redis     | `$CF exec redis redis-cli -a "$REDIS_PASSWORD"`                                                        | redis-cli 提示符，`ping` 得 PONG |
 
 **代码更新后的生效方式：** 本机改码 → 第 4 章 `push-code.sh` 增量上传 → 服务器执行 `$CF restart php queue`。生产 `zz-prod.ini` 的 opcache 不查时间戳，必须重启 php 容器才加载新代码；queue 的 listen 模式每任务起子进程，重启后与 php 同版。
 
@@ -368,34 +384,34 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 
 ## 11. 回滚总表
 
-| 步骤 | 回滚动作 |
-|------|---------|
-| 控制台准备（第 1 章） | 控制台改回/解绑即可，无破坏性 |
-| DNS（第 2 章） | 删除记录 |
-| preflight（第 3 章） | 只读，无需回滚 |
-| 代码上传（第 4 章） | 幂等可重跑；git 检出旧版本重新推送 |
-| 起栈（第 5 章） | `$CF down`；全新库可 `$CF down -v` 连数据卷重来 |
-| 安装向导（第 6 章） | 删 `php/.env` + `php/install.lock` 后重跑（全新库场景） |
-| 验证（第 7 章） | 只读，无需回滚 |
-| Caddy（第 8 章） | 删除追加段 → `caddy validate` → `reload`（零停机） |
-| 前端发布（第 9 章） | OSS 版本回退 或 重新上传旧产物 + `cdn-refresh.sh` 刷新 |
-| 数据卷 | `docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v`（**数据全毁**，仅全新部署确认可弃时用） |
+| 步骤                  | 回滚动作                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 控制台准备（第 1 章） | 控制台改回/解绑即可，无破坏性                                                                                     |
+| DNS（第 2 章）        | 删除记录                                                                                                          |
+| preflight（第 3 章）  | 只读，无需回滚                                                                                                    |
+| 代码上传（第 4 章）   | 幂等可重跑；git 检出旧版本重新推送                                                                                |
+| 起栈（第 5 章）       | `$CF down`；全新库可 `$CF down -v` 连数据卷重来                                                                   |
+| 安装向导（第 6 章）   | 删 `php/.env` + `php/install.lock` 后重跑（全新库场景）                                                           |
+| 验证（第 7 章）       | 只读，无需回滚                                                                                                    |
+| Caddy（第 8 章）      | 删除追加段 → `caddy validate` → `reload`（零停机）                                                                |
+| 前端发布（第 9 章）   | OSS 版本回退 或 重新上传旧产物 + `cdn-refresh.sh` 刷新                                                            |
+| 数据卷                | `docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v`（**数据全毁**，仅全新部署确认可弃时用） |
 
 ---
 
 ## 12. 故障排查附录
 
-| 现象 | 判据/原因 | 处理 |
-|------|----------|------|
-| 浏览器报 CORS「multiple values」 | `curl -I https://api.shop.everythingisnumber.cn/api/common/config/base` 见**两行** `Access-Control-Allow-Origin`（P-02：上游中间件硬编码 `*`，prod.conf 的 `fastcgi_hide_header` 屏蔽未生效） | 确认服务器挂的是 `docker/nginx/prod.conf` 而非本地 `default.conf`；改后 `$CF restart nginx` |
-| 验证码/JWT/队列全异常但无明显报错 | P-08：`php/.env` 的 REDIS `PASSWORD =` 行为空（向导 redispwd 未写入） | 检查该行为空 → 确认 `REDIS_PASSWORD` 已注入后重跑 `20-install.sh`（其收口校验会拦截空口令） |
-| 双前端域名 HTTPS 证书报错 | P-05：免费证书 3 个月到期 | 按第 1.3 节季度续期步骤换证；用到期自查命令确认 `notAfter` |
-| 安装向导 step2 可写性检测失败 | 宿主目录属主未交给 www-data（uid 33） | 重跑 `10-up.sh` 权限段，或手工 `sudo chown -R 33:33 php/runtime php/public/storage`（安装期还需 `php` 与 `php/public`，向导完成后收回） |
-| `10-up.sh` 构建卡在镜像/扩展拉取 | 00-preflight 的 WARN 级外网探测曾告警（Docker Hub / pecl.php.net 直连不通） | 配置 registry mirror/加速器后重跑 `10-up.sh` |
-| compose 输出出现 3307/6380 或 zz-dev.ini | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入 | 立即 `$CF down`，此后一切命令用第 10 章的 `CF` 写法 |
-| 深链刷新返回 404 状态码（内容正常） | P-09：OSS 静态托管「错误文档响应码」未选 200 | 回第 1.1 节补配，再跑 `cdn-refresh.sh` |
-| 部署后 API 500，不确定路由还是代码 | ThinkPHP `url_route_must` 下未知路由也 500 | 用第 10 章对照探针法区分 |
-| 改了 `.env.deploy` 的 DB 口令但应用连不上库 | IN-07：MySQL 口令首初始化定型，改 env 不改库 | 进容器 `ALTER USER` 同步，或全新库 `down -v` 后重建（第 5 章说明） |
+| 现象                                        | 判据/原因                                                                                                                                                                                     | 处理                                                                                                                                    |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 浏览器报 CORS「multiple values」            | `curl -I https://api.shop.everythingisnumber.cn/api/common/config/base` 见**两行** `Access-Control-Allow-Origin`（P-02：上游中间件硬编码 `*`，prod.conf 的 `fastcgi_hide_header` 屏蔽未生效） | 确认服务器挂的是 `docker/nginx/prod.conf` 而非本地 `default.conf`；改后 `$CF restart nginx`                                             |
+| 验证码/JWT/队列全异常但无明显报错           | P-08：`php/.env` 的 REDIS `PASSWORD =` 行为空（向导 redispwd 未写入）                                                                                                                         | 检查该行为空 → 确认 `REDIS_PASSWORD` 已注入后重跑 `20-install.sh`（其收口校验会拦截空口令）                                             |
+| 双前端域名 HTTPS 证书报错                   | P-05：免费证书 3 个月到期                                                                                                                                                                     | 按第 1.3 节季度续期步骤换证；用到期自查命令确认 `notAfter`                                                                              |
+| 安装向导 step2 可写性检测失败               | 宿主目录属主未交给 www-data（uid 33）                                                                                                                                                         | 重跑 `10-up.sh` 权限段，或手工 `sudo chown -R 33:33 php/runtime php/public/storage`（安装期还需 `php` 与 `php/public`，向导完成后收回） |
+| `10-up.sh` 构建卡在镜像/扩展拉取            | 00-preflight 的 WARN 级外网探测曾告警（Docker Hub / pecl.php.net 直连不通）                                                                                                                   | 首选在本机执行 `scripts/build-image.sh` 交叉构建并传输成品镜像（服务器零编译）；仅当确有 registry mirror/加速器时以 `FASTSHOP_FORCE_BUILD=1` 回退服务器本地构建 |
+| compose 输出出现 3307/6380 或 zz-dev.ini    | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入                                                                                                                                        | 立即 `$CF down`，此后一切命令用第 10 章的 `CF` 写法                                                                                     |
+| 深链刷新返回 404 状态码（内容正常）         | P-09：OSS 静态托管「错误文档响应码」未选 200                                                                                                                                                  | 回第 1.1 节补配，再跑 `cdn-refresh.sh`                                                                                                  |
+| 部署后 API 500，不确定路由还是代码          | ThinkPHP `url_route_must` 下未知路由也 500                                                                                                                                                    | 用第 10 章对照探针法区分                                                                                                                |
+| 改了 `.env.deploy` 的 DB 口令但应用连不上库 | IN-07：MySQL 口令首初始化定型，改 env 不改库                                                                                                                                                  | 进容器 `ALTER USER` 同步，或全新库 `down -v` 后重建（第 5 章说明）                                                                      |
 
 ---
 
