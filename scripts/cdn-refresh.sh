@@ -10,6 +10,13 @@ set -euo pipefail
 #
 # D-16 红线：凭证走 aliyun CLI 的 profile everything（region cn-beijing），命令行零密钥。
 
+# --- 按端执行：位置参数 admin | h5（缺省 all 两端全刷），供 deploy-admin/h5 一键编排复用 ---
+SIDE="${1:-all}"
+case "$SIDE" in
+  admin|h5|all) ;;
+  *) echo "[FAIL] 用法：cdn-refresh.sh [admin|h5]（缺省两端全刷）" >&2; exit 1 ;;
+esac
+
 # --- 前置检查：aliyun CLI 可用且 profile everything 已配置 ---
 command -v aliyun >/dev/null 2>&1 \
   || { echo "[FAIL] 缺少 aliyun CLI——请按 scripts/README.md 前端发布章节安装并配置" >&2; exit 1; }
@@ -20,15 +27,21 @@ printf '%s' "$ALIYUN_PROFILES" | grep -q 'everything' \
   || { echo "[FAIL] aliyun CLI 未配置 profile everything——请先执行 aliyun configure --profile everything（见 scripts/README.md 前端发布章节）" >&2; exit 1; }
 echo "[OK] 前置检查通过：aliyun CLI / profile everything 齐备（D-16）"
 
-# --- 主逻辑：两个加速域名各做一次目录级刷新，返回的 RefreshTaskId 原样打印供控制台核对 ---
-echo "--- 刷新 https://admin.shop.everythingisnumber.cn/ （目录级，D-09） ---"
-aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
-  --ObjectPath 'https://admin.shop.everythingisnumber.cn/' --ObjectType Directory
-
-echo "--- 刷新 https://h5.shop.everythingisnumber.cn/ （目录级，D-08） ---"
-aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
-  --ObjectPath 'https://h5.shop.everythingisnumber.cn/' --ObjectType Directory
+# --- 主逻辑：目标端加速域名做一次目录级刷新，返回的 RefreshTaskId 原样打印供控制台核对 ---
+SUBMITTED=0
+if [ "$SIDE" = "admin" ] || [ "$SIDE" = "all" ]; then
+  echo "--- 刷新 https://admin.shop.everythingisnumber.cn/ （目录级，D-09） ---"
+  aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
+    --ObjectPath 'https://admin.shop.everythingisnumber.cn/' --ObjectType Directory
+  SUBMITTED=$((SUBMITTED + 1))
+fi
+if [ "$SIDE" = "h5" ] || [ "$SIDE" = "all" ]; then
+  echo "--- 刷新 https://h5.shop.everythingisnumber.cn/ （目录级，D-08） ---"
+  aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
+    --ObjectPath 'https://h5.shop.everythingisnumber.cn/' --ObjectType Directory
+  SUBMITTED=$((SUBMITTED + 1))
+fi
 
 echo ""
-echo "已提交 2 个目录级刷新任务（上方 RefreshTaskId 可在阿里云 CDN 控制台核对）。"
-echo "目录刷新通常数分钟内生效——可用无痕窗口访问两个加速域名，或 curl 带随机参数（如 ?v=12345）验证缓存已更新。"
+echo "已提交 ${SUBMITTED} 个目录级刷新任务（上方 RefreshTaskId 可在阿里云 CDN 控制台核对）。"
+echo "目录刷新通常数分钟内生效——可用无痕窗口访问对应加速域名，或 curl 带随机参数（如 ?v=12345）验证缓存已更新。"

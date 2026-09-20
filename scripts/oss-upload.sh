@@ -20,6 +20,13 @@ cd "$REPO_ROOT"
 
 ALIYUN_PROFILE="everything"
 
+# --- 按端执行：位置参数 admin | h5（缺省 all 两端全传），供 deploy-admin/h5 一键编排复用 ---
+SIDE="${1:-all}"
+case "$SIDE" in
+  admin|h5|all) ;;
+  *) echo "[FAIL] 用法：oss-upload.sh [admin|h5]（缺省两端全传）" >&2; exit 1 ;;
+esac
+
 # --- 前置检查一：aliyun CLI 可用 ---
 command -v aliyun >/dev/null 2>&1 \
   || { echo "[FAIL] 缺少 aliyun CLI——请按 scripts/README.md 第 1.4 节安装并配置 profile ${ALIYUN_PROFILE}" >&2; exit 1; }
@@ -31,29 +38,40 @@ ALIYUN_PROFILES=$(aliyun configure list 2>/dev/null || true)
 printf '%s' "$ALIYUN_PROFILES" | grep -q "$ALIYUN_PROFILE" \
   || { echo "[FAIL] aliyun CLI 未配置 profile ${ALIYUN_PROFILE}——请执行 aliyun configure --profile ${ALIYUN_PROFILE}（见 scripts/README.md 第 1.4 节）" >&2; exit 1; }
 
-# --- 前置检查三：两个产物目录存在且入口文件非空（缺失即提示先跑构建脚本） ---
-[ -d "view/Tigshop-Admin/admin-dist" ] \
-  || { echo "[FAIL] 产物目录 view/Tigshop-Admin/admin-dist/ 不存在——请先执行 ./scripts/build-admin.sh" >&2; exit 1; }
-[ -s "view/Tigshop-Admin/admin-dist/index.html" ] \
-  || { echo "[FAIL] view/Tigshop-Admin/admin-dist/index.html 缺失或为空——请重新执行 ./scripts/build-admin.sh" >&2; exit 1; }
-[ -d "view/Tigshop-Uniapp/dist/build/h5" ] \
-  || { echo "[FAIL] 产物目录 view/Tigshop-Uniapp/dist/build/h5/ 不存在——请先执行 ./scripts/build-h5.sh" >&2; exit 1; }
-[ -s "view/Tigshop-Uniapp/dist/build/h5/index.html" ] \
-  || { echo "[FAIL] view/Tigshop-Uniapp/dist/build/h5/index.html 缺失或为空——请重新执行 ./scripts/build-h5.sh" >&2; exit 1; }
-echo "[OK] 前置检查通过：aliyun CLI / profile ${ALIYUN_PROFILE} / 双产物目录齐备"
+# --- 前置检查三：目标端产物目录存在且入口文件非空（缺失即提示先跑构建脚本） ---
+if [ "$SIDE" = "admin" ] || [ "$SIDE" = "all" ]; then
+  [ -d "view/Tigshop-Admin/admin-dist" ] \
+    || { echo "[FAIL] 产物目录 view/Tigshop-Admin/admin-dist/ 不存在——请先执行 ./scripts/build-admin.sh" >&2; exit 1; }
+  [ -s "view/Tigshop-Admin/admin-dist/index.html" ] \
+    || { echo "[FAIL] view/Tigshop-Admin/admin-dist/index.html 缺失或为空——请重新执行 ./scripts/build-admin.sh" >&2; exit 1; }
+fi
+if [ "$SIDE" = "h5" ] || [ "$SIDE" = "all" ]; then
+  [ -d "view/Tigshop-Uniapp/dist/build/h5" ] \
+    || { echo "[FAIL] 产物目录 view/Tigshop-Uniapp/dist/build/h5/ 不存在——请先执行 ./scripts/build-h5.sh" >&2; exit 1; }
+  [ -s "view/Tigshop-Uniapp/dist/build/h5/index.html" ] \
+    || { echo "[FAIL] view/Tigshop-Uniapp/dist/build/h5/index.html 缺失或为空——请重新执行 ./scripts/build-h5.sh" >&2; exit 1; }
+fi
+echo "[OK] 前置检查通过：aliyun CLI / profile ${ALIYUN_PROFILE} / ${SIDE} 端产物目录齐备"
 
-# --- 主逻辑：增量同步到两个既定 bucket ---
+# --- 主逻辑：增量同步到既定 bucket ---
 # 参数顺序固定为「urls 在前、flags 在后」（本机实测：flags 在 urls 前会被 aliyun oss 误解析为
 # oss→oss 拷贝报 invalid url）；-r 递归、-u 增量、-f 免确认
-echo "--- 上传 Admin 产物 → oss://admin-shop-yang/ （D-09） ---"
-aliyun oss cp view/Tigshop-Admin/admin-dist/ oss://admin-shop-yang/ -r -u -f --profile "$ALIYUN_PROFILE"
-echo "--- 上传 H5 产物 → oss://h5-shop-yang/ （D-08） ---"
-aliyun oss cp view/Tigshop-Uniapp/dist/build/h5/ oss://h5-shop-yang/ -r -u -f --profile "$ALIYUN_PROFILE"
-
-# --- 验证：抽查两个 bucket 的 index.html 对象存在 ---
-echo "--- 抽查 index.html 对象存在性 ---"
-aliyun oss ls oss://admin-shop-yang/index.html --profile "$ALIYUN_PROFILE"
-aliyun oss ls oss://h5-shop-yang/index.html --profile "$ALIYUN_PROFILE"
+if [ "$SIDE" = "admin" ] || [ "$SIDE" = "all" ]; then
+  echo "--- 上传 Admin 产物 → oss://admin-shop-yang/ （D-09） ---"
+  aliyun oss cp view/Tigshop-Admin/admin-dist/ oss://admin-shop-yang/ -r -u -f --profile "$ALIYUN_PROFILE"
+  echo "--- 抽查 admin index.html 对象存在性 ---"
+  aliyun oss ls oss://admin-shop-yang/index.html --profile "$ALIYUN_PROFILE"
+fi
+if [ "$SIDE" = "h5" ] || [ "$SIDE" = "all" ]; then
+  echo "--- 上传 H5 产物 → oss://h5-shop-yang/ （D-08） ---"
+  aliyun oss cp view/Tigshop-Uniapp/dist/build/h5/ oss://h5-shop-yang/ -r -u -f --profile "$ALIYUN_PROFILE"
+  echo "--- 抽查 h5 index.html 对象存在性 ---"
+  aliyun oss ls oss://h5-shop-yang/index.html --profile "$ALIYUN_PROFILE"
+fi
 
 echo ""
-echo "OSS 上传完成。下一步：执行 ./scripts/cdn-refresh.sh 刷新两个 CDN 加速域名缓存"
+if [ "$SIDE" = "all" ]; then
+  echo "OSS 上传完成（两端）。下一步：执行 ./scripts/cdn-refresh.sh 刷新两个 CDN 加速域名缓存"
+else
+  echo "OSS 上传完成（${SIDE} 端）。下一步：执行 ./scripts/cdn-refresh.sh ${SIDE} 刷新对应 CDN 缓存"
+fi
