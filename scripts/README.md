@@ -34,26 +34,26 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 
 **脚本总表：**
 
-| 脚本                                    | 执行位置 | 用途                                                   |
-| --------------------------------------- | -------- | ------------------------------------------------------ |
-| `scripts/server/00-preflight.sh`        | 服务器   | 部署前环境只读探测（FAIL 级不过即拒绝继续）            |
-| `scripts/server/cf.sh`                  | 服务器   | compose 包装：双 -f 钉死 + 自动注入 .env.deploy（维护命令统一入口） |
+| 脚本                                    | 执行位置 | 用途                                                                  |
+| --------------------------------------- | -------- | --------------------------------------------------------------------- |
+| `scripts/server/00-preflight.sh`        | 服务器   | 部署前环境只读探测（FAIL 级不过即拒绝继续）                           |
+| `scripts/server/cf.sh`                  | 服务器   | compose 包装：双 -f 钉死 + 自动注入 .env.deploy（维护命令统一入口）   |
 | `scripts/dev.sh`                        | 本机     | 本地开发环境单一入口：起栈 / 停栈 / 状态 / 日志 / 进容器（默认 `up`） |
-| `scripts/push-code.sh`                  | 本机     | rsync 增量直传代码到服务器（先 `--dry-run` 预演）      |
-| `scripts/build-image.sh`                | 本机     | 交叉构建 PHP 成品镜像（linux/amd64）并 SSH 流传输到服务器 |
-| `scripts/server/10-up.sh`               | 服务器   | 显式双 -f 构建并起栈五容器                             |
-| `scripts/server/20-install.sh`          | 服务器   | curl 驱动安装向导 step1→2→3 + 锁定校验                 |
-| `scripts/server/30-verify.sh`           | 服务器   | 七项只读探针验证部署结果                               |
-| `scripts/build-admin.sh`                | 本机     | Admin 生产构建（守门断言先行）                         |
-| `scripts/build-h5.sh`                   | 本机     | H5 生产构建（守门断言先行）                            |
-| `scripts/oss-upload.sh`                 | 本机     | aliyun oss 增量同步产物到两个 bucket                    |
-| `scripts/cdn-refresh.sh`                | 本机     | aliyun CLI 刷新两个 CDN 加速域名                       |
-| `scripts/deploy-admin.sh`               | 本机     | Admin 一键发布：构建 → OSS 上传 → CDN 刷新              |
-| `scripts/deploy-h5.sh`                  | 本机     | H5 一键发布：构建 → OSS 上传 → CDN 刷新                 |
-| `scripts/deploy-server.sh`              | 本机     | 服务器端一键更新：rsync 推送代码 + 重启 php/queue       |
-| `scripts/lib/preflight.sh`              | 被引用   | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行 |
-| `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 8 章要追加进服务器 Caddyfile 的内容                 |
-| `scripts/acceptance-checklist.md`       | 验收用   | 全部部署完成后逐条勾选的端到端清单                     |
+| `scripts/push-code.sh`                  | 本机     | rsync 增量直传代码到服务器（先 `--dry-run` 预演）                     |
+| `scripts/build-image.sh`                | 本机     | 交叉构建 PHP 成品镜像（linux/amd64）并 SSH 流传输到服务器             |
+| `scripts/server/10-up.sh`               | 服务器   | 显式双 -f 构建并起栈五容器                                            |
+| `scripts/server/20-install.sh`          | 服务器   | curl 驱动安装向导 step1→2→3 + 锁定校验                                |
+| `scripts/server/30-verify.sh`           | 服务器   | 七项只读探针验证部署结果                                              |
+| `scripts/build-admin.sh`                | 本机     | Admin 生产构建（守门断言先行）                                        |
+| `scripts/build-h5.sh`                   | 本机     | H5 生产构建（守门断言先行）                                           |
+| `scripts/oss-upload.sh`                 | 本机     | aliyun oss 增量同步产物到两个 bucket                                  |
+| `scripts/cdn-refresh.sh`                | 本机     | aliyun CLI 刷新两个 CDN 加速域名                                      |
+| `scripts/deploy-admin.sh`               | 本机     | Admin 一键发布：构建 → OSS 上传 → CDN 刷新                            |
+| `scripts/deploy-h5.sh`                  | 本机     | H5 一键发布：构建 → OSS 上传 → CDN 刷新                               |
+| `scripts/deploy-server.sh`              | 本机     | 服务器端一键更新：rsync 推送代码 + 重启 php/queue                     |
+| `scripts/lib/preflight.sh`              | 被引用   | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行                |
+| `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 8 章要追加进服务器 Caddyfile 的内容                                |
+| `scripts/acceptance-checklist.md`       | 验收用   | 全部部署完成后逐条勾选的端到端清单                                    |
 
 ### 本地开发环境（本机，与部署链路无关）
 
@@ -230,13 +230,13 @@ chmod 600 .env.local
 cd ~/fastshop
 umask 077   # 随后创建的文件默认 600
 cat > .env.deploy <<'EOF'
-DB_ROOT_PASSWORD=<请自行生成>
-DB_PASSWORD=<请自行生成>
-REDIS_PASSWORD=<请自行生成>
+DB_ROOT_PASSWORD=<PASSWORD>
+DB_PASSWORD=<PASSWORD>
+REDIS_PASSWORD=<PASSWORD>
 HTTP_PORT=8080
 DEPLOY_ROOT=$HOME/fastshop
 ADMIN_USER=admin
-ADMIN_PASS=<请自行生成>
+ADMIN_PASS=<PASSWORD>
 EOF
 chmod 600 .env.deploy
 ```
@@ -401,8 +401,8 @@ cd ~/fastshop
 
 五类调试入口：
 
-| 目的         | 命令                                                                                                   | 预期                             |
-| ------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| 目的         | 命令                                                                                                                      | 预期                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | 容器状态     | `./scripts/server/cf.sh ps`                                                                                               | 五容器状态表                     |
 | 看日志       | `./scripts/server/cf.sh logs -f nginx`（可换 php / queue / mysql / redis）                                                | 滚动日志，Ctrl-C 退出            |
 | 进容器 shell | `./scripts/server/cf.sh exec php bash`                                                                                    | 进入 php 容器（`exit` 退出）     |
@@ -436,7 +436,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 | DNS（第 2 章）        | 删除记录                                                                                                          |
 | preflight（第 3 章）  | 只读，无需回滚                                                                                                    |
 | 代码上传（第 4 章）   | 幂等可重跑；git 检出旧版本重新推送                                                                                |
-| 起栈（第 5 章）       | `./scripts/server/cf.sh down`；全新库可 `./scripts/server/cf.sh down -v` 连数据卷重来                                                                   |
+| 起栈（第 5 章）       | `./scripts/server/cf.sh down`；全新库可 `./scripts/server/cf.sh down -v` 连数据卷重来                             |
 | 安装向导（第 6 章）   | 删 `php/.env` + `php/install.lock` 后重跑（全新库场景）                                                           |
 | 验证（第 7 章）       | 只读，无需回滚                                                                                                    |
 | Caddy（第 8 章）      | 删除追加段 → `caddy validate` → `reload`（零停机）                                                                |
@@ -447,22 +447,22 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 
 ## 12. 故障排查附录
 
-| 现象                                        | 判据/原因                                                                                                                                                                                     | 处理                                                                                                                                    |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 浏览器报 CORS「multiple values」            | `curl -I https://api.shop.everythingisnumber.cn/api/common/config/base` 见**两行** `Access-Control-Allow-Origin`（P-02：上游中间件硬编码 `*`，prod.conf 的 `fastcgi_hide_header` 屏蔽未生效） | 确认服务器挂的是 `docker/nginx/prod.conf` 而非本地 `default.conf`；改后 `./scripts/server/cf.sh restart nginx`                                             |
-| 浏览器报请求头不被允许类 CORS 错误（ACAO 正常） | 预检响应 `Access-Control-Allow-Headers` 未覆盖前端自定义请求头——典型案例：登录请求带 `X-CSRF-Token`，nginx 名单漏列即被拦截（「request header field x-csrf-token is not allowed」） | 补齐 `prod.conf` 的 Allow-Headers 名单（须为上游中间件名单超集），`push-code.sh` 后 `./scripts/server/cf.sh restart nginx`                                |
-| 验证码/JWT/队列全异常但无明显报错           | P-08：`php/.env` 的 REDIS `PASSWORD =` 行为空（向导 redispwd 未写入）                                                                                                                         | 检查该行为空 → 确认 `REDIS_PASSWORD` 已注入后重跑 `20-install.sh`（其收口校验会拦截空口令）                                             |
-| 双前端域名 HTTPS 证书报错                   | P-05：免费证书 3 个月到期                                                                                                                                                                     | 按第 1.3 节季度续期步骤换证；用到期自查命令确认 `notAfter`                                                                              |
-| 安装向导 step2 可写性检测失败               | 宿主目录属主未交给 www-data（uid 33）                                                                                                                                                         | 重跑 `10-up.sh` 权限段，或手工 `sudo chown -R 33:33 php/runtime php/public/storage`（安装期还需 `php` 与 `php/public`，向导完成后收回） |
-| `20-install.sh` 报「容器 queue 未在运行」   | queue 安装前 crash-loop 属预期（无 `php/.env`）；早期版本脚本把 queue 误计入前置必检清单                                                                                                      | 仓库版已修复（必检清单仅 nginx/php/mysql/redis，脚本末尾自动 restart queue）；服务器旧副本可临时绕过：`sed -i 's/nginx php queue mysql redis/nginx php mysql redis/' scripts/server/20-install.sh` |
-| `20-install.sh` 报 step2 未通过项含 swoole | swoole 是向导 step2 的提示项（`php-fpm` 模式不需要 think-swoole；Phase 1 本地安装同样未装且全流程走通），早期版本脚本把「任何 status:false」当硬失败                          | 仓库版已修复（门禁仅对非 `swoole_ext` 的未通过项报错，swoole 打印 `[INFO]` 放行） |
-| `10-up.sh` 构建卡在镜像/扩展拉取            | 00-preflight 的 WARN 级外网探测曾告警（Docker Hub / pecl.php.net 直连不通）                                                                                                                   | 首选在本机执行 `scripts/build-image.sh` 交叉构建并传输成品镜像（服务器零编译）；仅当确有 registry mirror/加速器时以 `FASTSHOP_FORCE_BUILD=1` 回退服务器本地构建 |
-| compose 输出出现 3307/6380 或 zz-dev.ini    | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入                                                                                                                                        | 立即 `./scripts/server/cf.sh down`，此后一切命令用第 10 章的 `cf.sh` 写法                                                              |
-| 深链刷新返回 404 状态码（内容正常）         | P-09：OSS 静态托管「错误文档响应码」未选 200                                                                                                                                                  | 回第 1.1 节补配，再跑 `cdn-refresh.sh`                                                                                                  |
-| 部署后 API 500，不确定路由还是代码          | ThinkPHP `url_route_must` 下未知路由也 500                                                                                                                                                    | 用第 10 章对照探针法区分                                                                                                                |
-| 公网 `curl -sI`（HEAD）返回 500，GET 正常   | ThinkPHP 路由仅以 GET 注册、框架不给 HEAD 做映射，`url_route_must` 下 HEAD 不匹配任何路由渲染 500                                                                                              | 属框架行为，非服务异常；探针一律用 GET（`curl -s -o /dev/null -w '%{http_code}'`），见第 8 章与验收清单                                |
-| 改了 `.env.deploy` 的 DB 口令但应用连不上库 | IN-07：MySQL 口令首初始化定型，改 env 不改库                                                                                                                                                  | 进容器 `ALTER USER` 同步，或全新库 `down -v` 后重建（第 5 章说明）                                                                      |
-| `oss-upload.sh` 报 403「must be addressed using the specified endpoint」 | 请求签名账号与 bucket 所属账号不一致（跨账号形态）或地域不符——多因误用了其他项目账号的凭证（如 `~/.ossutilconfig`）                                                                          | 确认 `aliyun configure list` 中 profile `everything` 用的是**本项目账号**（`aliyun configure --profile everything` 重配）      |
+| 现象                                                                     | 判据/原因                                                                                                                                                                                     | 处理                                                                                                                                                                                               |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 浏览器报 CORS「multiple values」                                         | `curl -I https://api.shop.everythingisnumber.cn/api/common/config/base` 见**两行** `Access-Control-Allow-Origin`（P-02：上游中间件硬编码 `*`，prod.conf 的 `fastcgi_hide_header` 屏蔽未生效） | 确认服务器挂的是 `docker/nginx/prod.conf` 而非本地 `default.conf`；改后 `./scripts/server/cf.sh restart nginx`                                                                                     |
+| 浏览器报请求头不被允许类 CORS 错误（ACAO 正常）                          | 预检响应 `Access-Control-Allow-Headers` 未覆盖前端自定义请求头——典型案例：登录请求带 `X-CSRF-Token`，nginx 名单漏列即被拦截（「request header field x-csrf-token is not allowed」）           | 补齐 `prod.conf` 的 Allow-Headers 名单（须为上游中间件名单超集），`push-code.sh` 后 `./scripts/server/cf.sh restart nginx`                                                                         |
+| 验证码/JWT/队列全异常但无明显报错                                        | P-08：`php/.env` 的 REDIS `PASSWORD =` 行为空（向导 redispwd 未写入）                                                                                                                         | 检查该行为空 → 确认 `REDIS_PASSWORD` 已注入后重跑 `20-install.sh`（其收口校验会拦截空口令）                                                                                                        |
+| 双前端域名 HTTPS 证书报错                                                | P-05：免费证书 3 个月到期                                                                                                                                                                     | 按第 1.3 节季度续期步骤换证；用到期自查命令确认 `notAfter`                                                                                                                                         |
+| 安装向导 step2 可写性检测失败                                            | 宿主目录属主未交给 www-data（uid 33）                                                                                                                                                         | 重跑 `10-up.sh` 权限段，或手工 `sudo chown -R 33:33 php/runtime php/public/storage`（安装期还需 `php` 与 `php/public`，向导完成后收回）                                                            |
+| `20-install.sh` 报「容器 queue 未在运行」                                | queue 安装前 crash-loop 属预期（无 `php/.env`）；早期版本脚本把 queue 误计入前置必检清单                                                                                                      | 仓库版已修复（必检清单仅 nginx/php/mysql/redis，脚本末尾自动 restart queue）；服务器旧副本可临时绕过：`sed -i 's/nginx php queue mysql redis/nginx php mysql redis/' scripts/server/20-install.sh` |
+| `20-install.sh` 报 step2 未通过项含 swoole                               | swoole 是向导 step2 的提示项（`php-fpm` 模式不需要 think-swoole；Phase 1 本地安装同样未装且全流程走通），早期版本脚本把「任何 status:false」当硬失败                                          | 仓库版已修复（门禁仅对非 `swoole_ext` 的未通过项报错，swoole 打印 `[INFO]` 放行）                                                                                                                  |
+| `10-up.sh` 构建卡在镜像/扩展拉取                                         | 00-preflight 的 WARN 级外网探测曾告警（Docker Hub / pecl.php.net 直连不通）                                                                                                                   | 首选在本机执行 `scripts/build-image.sh` 交叉构建并传输成品镜像（服务器零编译）；仅当确有 registry mirror/加速器时以 `FASTSHOP_FORCE_BUILD=1` 回退服务器本地构建                                    |
+| compose 输出出现 3307/6380 或 zz-dev.ini                                 | P-01：裸跑了不带双 `-f` 的 compose 命令，override 混入                                                                                                                                        | 立即 `./scripts/server/cf.sh down`，此后一切命令用第 10 章的 `cf.sh` 写法                                                                                                                          |
+| 深链刷新返回 404 状态码（内容正常）                                      | P-09：OSS 静态托管「错误文档响应码」未选 200                                                                                                                                                  | 回第 1.1 节补配，再跑 `cdn-refresh.sh`                                                                                                                                                             |
+| 部署后 API 500，不确定路由还是代码                                       | ThinkPHP `url_route_must` 下未知路由也 500                                                                                                                                                    | 用第 10 章对照探针法区分                                                                                                                                                                           |
+| 公网 `curl -sI`（HEAD）返回 500，GET 正常                                | ThinkPHP 路由仅以 GET 注册、框架不给 HEAD 做映射，`url_route_must` 下 HEAD 不匹配任何路由渲染 500                                                                                             | 属框架行为，非服务异常；探针一律用 GET（`curl -s -o /dev/null -w '%{http_code}'`），见第 8 章与验收清单                                                                                            |
+| 改了 `.env.deploy` 的 DB 口令但应用连不上库                              | IN-07：MySQL 口令首初始化定型，改 env 不改库                                                                                                                                                  | 进容器 `ALTER USER` 同步，或全新库 `down -v` 后重建（第 5 章说明）                                                                                                                                 |
+| `oss-upload.sh` 报 403「must be addressed using the specified endpoint」 | 请求签名账号与 bucket 所属账号不一致（跨账号形态）或地域不符——多因误用了其他项目账号的凭证（如 `~/.ossutilconfig`）                                                                           | 确认 `aliyun configure list` 中 profile `everything` 用的是**本项目账号**（`aliyun configure --profile everything` 重配）                                                                          |
 
 ---
 
