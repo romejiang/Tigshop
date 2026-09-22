@@ -14,6 +14,11 @@ dist
 .env.development
 # 本项目 OSS 凭证（其他项目账号在 ~/.ossutilconfig，ossutil v1 不支持多 profile）
 .env.oss
+# 本机凭据备忘：微信小程序账号、OSS AccessKey 等真值，绝不入库（public 仓库）
+/info.md
+# 运行时产物：安装向导锁、用户上传文件（与 push-code.sh 的远端排除清单同源）
+/php/install.lock
+/php/public/storage/
 harmony-configs
 
 # Editor directories and files
