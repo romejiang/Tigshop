@@ -4,10 +4,10 @@ current_phase: 02
 current_phase_name: 服务器 Docker 化部署
 status: verifying
 stopped_at: Completed 02-03-PLAN.md（Phase 2 全部 3 计划交付，待用户执行部署与验收）
-last_updated: "2026-09-20T18:04:25.567Z"
+last_updated: "2026-09-22T19:38:06.811Z"
 last_activity: 2026-09-21
 last_activity_desc: Phase 02 execution started
-state_head: 7fd6457d69f4b0a2fc90c2e391cc724f3fa720f7
+state_head: e4a91c3e93d948cd973f17a9ce9906deb1d32180
 progress:
   total_phases: 2
   completed_phases: 1
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 Phase: 02 (服务器 Docker 化部署) — EXECUTING
 Plan: 3 of 3
 Status: Phase complete — ready for verification
-Last activity: 2026-09-21 - Completed quick task 260921-1bv: 服务器零编译部署（PHP 成品镜像 Mac 交叉构建 + SSH 流传输）
+Last activity: 2026-09-23 - Completed quick task 260923-4p7: 本地开发环境 Docker 启停单一入口 scripts/dev.sh（本地双 -f 钉死，与 server/cf.sh 对称）
 
 Progress: [█████░░░░░] 50%
 
@@ -106,6 +106,18 @@ None yet.
 |---|-------------|------|--------|-----------|
 | 260921-1bv | 服务器零编译部署：PHP 成品镜像 Mac 交叉构建 + SSH 流传输，compose 从 build 改为引用预构建镜像 | 2026-09-21 | 910a8f1b | [260921-1bv-php-mac-ssh-compose-build](./quick/260921-1bv-php-mac-ssh-compose-build/) |
 | 2 | 20-install 前置检查误纳 queue 致全新安装卡死：必检改四容器 + 收口 restart queue 自愈（UAT 实机发现） | 2026-09-20 | 7fd6457d | — |
+| 3 | 20-install step2 门禁放行 swoole 提示项（UAT 实机发现） | 2026-09-20 | ac5492ad | — |
+| 4 | 30-verify 向导重访探针改 ASCII 判据（json_encode 中文转义，UAT 实机发现） | 2026-09-20 | b9b0aa87 | — |
+| 5 | oss-upload 凭证改项目内 .env.oss（跨账号 403，UAT 实机发现） | 2026-09-20 | 3876f65a | — |
+| 6 | pipefail/SIGPIPE 竞态清除（cdn-refresh 命中后全脚本 sweep，UAT 实机发现） | 2026-09-20 | 09d29b86 | — |
+| 7 | oss-upload 淘汰 ossutil64 统一走 aliyun CLI（用户决策） | 2026-09-20 | c436f0e4 | — |
+| 8 | deploy-admin/deploy-h5 一键发布脚本（一端一条命令，用户决策） | 2026-09-20 | a7cb3a9a | — |
+| 9 | H5 构建 base /mobile→根（拆分部署资源前缀修复，UAT 实机发现） | 2026-09-20 | baf71c9d | — |
+| 10 | CORS 预检白名单补齐 X-CSRF-Token（登录跨域拦截，UAT 实机发现） | 2026-09-20 | 9bde503d | — |
+| 11 | deploy-server.sh 服务器端一键更新（rsync+重启 php/queue，用户需求） | 2026-09-20 | c78c803a | — |
+| 12 | .env.local 便捷变量机制（三脚本自动加载，免 export，用户需求） | 2026-09-20 | c027b1d6 | — |
+| 13 | deploy-server 远端重启补 source .env.deploy（UAT 实机发现） | 2026-09-20 | eeb6d79a | — |
+| 260923-4p7 | 本地开发环境 Docker 启停单一入口 scripts/dev.sh（up/down/status/透传；本地双 -f 钉死，与 server/cf.sh 对称） | 2026-09-23 | e4a91c3e | [260923-4p7-scripts-docker-docker-compose-f-docker-c](./quick/260923-4p7-scripts-docker-docker-compose-f-docker-c/) |
 
 ## Deferred Items
 
