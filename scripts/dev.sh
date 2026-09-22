@@ -85,7 +85,7 @@ case "$SUB" in
     echo "  后台:     http://localhost:${PORT}/admin"
     echo "  H5:       http://localhost:${PORT}/mobile"
     echo "  API 探针: http://127.0.0.1:${PORT}/api/common/config/base"
-    echo "[INFO] 宿主前端 dev server（Admin 5173 / Uniapp H5 3000）由用户自行启动，不在本脚本职责内"
+    echo "[INFO] 宿主前端 dev server（Admin / Uniapp H5，端口以各自启动命令为准）由用户自行启动，不在本脚本职责内"
     ;;
   down)
     # down -v / --volumes 是危险门：会连 named volume 一起清除，本地库与已安装态全毁
