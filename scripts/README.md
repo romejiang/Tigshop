@@ -38,6 +38,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 | --------------------------------------- | -------- | ------------------------------------------------------ |
 | `scripts/server/00-preflight.sh`        | 服务器   | 部署前环境只读探测（FAIL 级不过即拒绝继续）            |
 | `scripts/server/cf.sh`                  | 服务器   | compose 包装：双 -f 钉死 + 自动注入 .env.deploy（维护命令统一入口） |
+| `scripts/dev.sh`                        | 本机     | 本地开发环境单一入口：起栈 / 停栈 / 状态 / 日志 / 进容器（默认 `up`） |
 | `scripts/push-code.sh`                  | 本机     | rsync 增量直传代码到服务器（先 `--dry-run` 预演）      |
 | `scripts/build-image.sh`                | 本机     | 交叉构建 PHP 成品镜像（linux/amd64）并 SSH 流传输到服务器 |
 | `scripts/server/10-up.sh`               | 服务器   | 显式双 -f 构建并起栈五容器                             |
@@ -53,6 +54,17 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 | `scripts/lib/preflight.sh`              | 被引用   | 公共函数库（`CF` 别名、必需变量/命令检查），不直接执行 |
 | `scripts/server/caddy-api-snippet.conf` | 参考片段 | 第 8 章要追加进服务器 Caddyfile 的内容                 |
 | `scripts/acceptance-checklist.md`       | 验收用   | 全部部署完成后逐条勾选的端到端清单                     |
+
+### 本地开发环境（本机，与部署链路无关）
+
+与 `scripts/server/cf.sh` 对称：cf.sh 显式钉死生产双 `-f`，dev.sh 显式钉死本地 base（`docker-compose.yml`）+ 本地开发 override（`docker-compose.override.yml`）双 `-f`——override 是**有意合并**，不是默认识别。
+
+- `./scripts/dev.sh` 或 `./scripts/dev.sh up` —— 起栈（已运行则幂等复用）：等 mysql healthy → 打印五容器状态表与 API 探针结果 → 末段打印本机访问入口（PC 根 / 后台 `/admin` / H5 `/mobile`）。
+- `./scripts/dev.sh down` —— 停栈，保留 named volume（数据不丢，重跑 `up` 即恢复）。
+- `./scripts/dev.sh status` —— 五容器状态表（等价 `ps`）。
+- `./scripts/dev.sh logs` / `restart` / `exec ...` —— 参数原样透传 compose，脚本自身零副作用。
+
+**红线：** `down -v`（等价 `down --volumes`）会连 named volume（`fastshop_mysql-data` / `fastshop_redis-data`）一起清除，本地库与上传文件全毁；且宿主 `php/.env` 与 `php/install.lock` 不在卷内，需一并删除才能重跑安装向导。脚本对此强制要求输入 `YES`，未确认即中止。
 
 ---
 
