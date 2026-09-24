@@ -46,6 +46,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml <子命令>
 | `scripts/server/30-verify.sh`           | 服务器   | 七项只读探针验证部署结果                                              |
 | `scripts/build-admin.sh`                | 本机     | Admin 生产构建（守门断言先行）                                        |
 | `scripts/build-h5.sh`                   | 本机     | H5 生产构建（守门断言先行）                                           |
+| `scripts/build-mp-weixin.sh`            | 本机     | 微信小程序生产构建（守门断言 + 非法路径/体积/AppID 门）               |
 | `scripts/oss-upload.sh`                 | 本机     | aliyun oss 增量同步产物到两个 bucket                                  |
 | `scripts/cdn-refresh.sh`                | 本机     | aliyun CLI 刷新两个 CDN 加速域名                                      |
 | `scripts/deploy-admin.sh`               | 本机     | Admin 一键发布：构建 → OSS 上传 → CDN 刷新                            |
@@ -387,6 +388,23 @@ curl -s -o /dev/null -w '%{http_code}\n' https://h5.shop.everythingisnumber.cn/p
 三个都必须返回 **200**（深链返回 404 状态码 = 第 1.1 节「错误文档响应码 200」漏配，回该节修正后再跑一次 `cdn-refresh.sh`）。无痕窗口打开两个域名确认渲染正常。
 
 - **回滚：** OSS 控制台回退历史版本，或本机 git 检出旧版本后重跑 build → oss-upload → cdn-refresh 重新上传旧产物并刷新。
+
+### 微信小程序生产构建（build-mp-weixin.sh，产物交微信开发者工具上传）
+
+本端**不走 OSS/CDN**（与本章其余流程的区别）：产物直接交微信开发者工具上传，服务器只提供 API。
+
+```bash
+./scripts/build-mp-weixin.sh
+```
+
+- **产物目录：** `view/Tigshop-Uniapp/dist/build/mp-weixin/`
+- **脚本动作链：** 三条守门断言（API 地址 / API 前缀 / `VITE_STATIC_RESOURCE` 必须是 h5 绝对 URL）→ 清空产物目录 → `npm ci` → `npm run build:mp-weixin` → 删产物内 `static/mini` → 五道门
+- **上传：** 微信开发者工具导入该目录 → 上传。AppID（`wxd4359032afcbfa04`）已内置在 `view/Tigshop-Uniapp/src/manifest.json` 的 `mp-weixin.appid`，导入时无需再手动覆盖。上传前置：小程序后台「服务器域名」白名单 + 第 10 章的公网可达校验文件
+- **为什么脚本会先清空产物目录：** 微信开发者工具会回写产物目录（`project.config.json` 的 appid、`project.private.config.json`）。陈旧产物会让「产物 AppID 门」与「非法路径门」双双假通过——现存产物的 appid 就曾被工具回写成正式值。清空后产物 100% 由本次源码生成。
+- **为什么脚本会删产物里的 static/mini（约 7.9MB）：** 小程序运行时所有图片/图标都走 `staticResource()`（`view/Tigshop-Uniapp/src/utils/index.ts:360-368`），它取 `VITE_STATIC_RESOURCE` 的 h5 绝对 URL 走网络分支，不读本地文件；源码对本地 `static/mini` 零引用（tabBar 兜底图标在 `static/images/`，属另一目录）；该目录只是 H5 产物上传 OSS 用的同源副本（见 `oss-upload.sh`）。不删则主包约 9MB，远超微信 2MB 上限，上传必被拒。
+- **五道门的判据：** ① 产物 `app.json` 非空；② 产物内无任何含 `..` 的路径（微信以 `-80437` 拒绝上传）；③ 产物 js 抽查到 `api.shop.everythingisnumber.cn`；④ `project.config.json` 的 appid 唯一且等于 `src/manifest.json` 的 `mp-weixin.appid`；⑤ 主包与每个分包 ≤ 2MB（口径为**逐文件字节合计**，不用 `du`——本机 APFS 块对齐会把 1.39MB 的主包放大成 3372KB 致假失败）
+- **典型失败：** ① 产物含 `..` → 源码文件名带 `..`（`find view/Tigshop-Uniapp/src -name '*..*'`），用 `git mv` 改名后重新构建；② 主包超 2MB → 有新的本地静态资源被打进主包，应改走 `staticResource()` 的网络地址，而不是抬高脚本里的阈值；③ AppID 门失败 → `src/manifest.json` 的 `mp-weixin.appid` 仍是上游模板示例值，改后重新构建即可；④ 域名抽查未命中 → 检查 `.env.production` 的 `VITE_API_URL`
+- **幂等与回滚：** 可重复执行（每次清空产物重建，无累积副作用）；回滚走 git 检出旧版本后重新构建
 
 ---
 
