@@ -426,6 +426,70 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/api/definitely/no
 
 目标路由与「不存在路由」状态码/页面形态一致 = 路由不存在（框架行为）；「已知路由」200 而目标路由 500 = 目标控制器异常，进容器看 php 日志（`./scripts/server/cf.sh logs php`）。
 
+### 微信小程序服务器域名校验文件（MP-01 前置，公网可达）
+
+微信开放平台「开发管理 → 开发设置 → 服务器域名」要求校验文件从 API 根目录可达：本机浏览器打开 `https://api.shop.everythingisnumber.cn/ko6TDLzsw6.txt` 应返回 200，内容为一个 32 位十六进制串（**无末尾换行**）。
+
+**两个条件必须同时具备（缺一即 404）：**
+
+1. **文件在 docroot**：`php/public/ko6TDLzsw6.txt`。`php/public/` 不在第 4 章 `push-code.sh` 的排除清单内，随 push-code 自动到位。**被服务的唯一副本就是这一份**——`docs/ko6TDLzsw6.txt`（微信下发件原始留存）命中排除清单里的 `--exclude='/docs/'`、永不上服务器，只在本机当作 `cmp` 比对基准。
+2. **nginx 精确放行**：`docker/nginx/prod.conf` 的 `location = /ko6TDLzsw6.txt`。第 0 章的收口 `location / { return 404; }` 之下，不放行则一律 404。
+
+**红线：只用精确匹配（`location =`），禁按后缀/正则等通配放行**——通配会把 docroot 里任意文本文件暴露到公网；「API 之外一律 404」是 D-08/D-09 的收口面，例外只能逐个点名。
+
+**步骤 1（本机）：推送文件。** 先预演，确认清单含 `php/public/ko6TDLzsw6.txt`：
+
+```bash
+./scripts/push-code.sh --dry-run
+```
+
+确认后实跑（幂等，可重跑）：
+
+```bash
+./scripts/push-code.sh
+```
+
+**步骤 2（服务器）：校验配置并重载 nginx。**
+
+```bash
+cd ~/fastshop
+./scripts/server/cf.sh exec nginx nginx -t          # 必须通过才继续
+./scripts/server/cf.sh exec nginx nginx -s reload
+```
+
+**为什么必须显式重载：** nginx 配置是 bind mount（`docker-compose.prod.yml`），内容变化 compose 不感知；`10-up.sh` 的 `up -d` 对已运行容器也不会重启 nginx——少这一步，新 location 不生效，目标路径照旧 404。等价写法 `./scripts/server/cf.sh restart nginx`（本手册既有口径，二选一）；本流程推荐前者：不停容器、零中断。先 `nginx -t` 再 reload，校验失败不起新配置，站点不中断。
+
+**步骤 3（服务器回环，先判死再上公网）：** 三条 GET 探针：
+
+```bash
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://127.0.0.1:8080/ko6TDLzsw6.txt   # 应 200 text/plain
+curl -sS http://127.0.0.1:8080/ko6TDLzsw6.txt                                                  # 响应体目视：32 位十六进制串
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/robots.txt                      # 应 404——收口面未被放宽的机械证据
+```
+
+（`127.0.0.1:8080` 为服务器回环映射，见第 5 章。探针一律 GET，禁 `-I`/HEAD：ThinkPHP 不给 HEAD 映射路由、会渲染 500，见第 8 章与第 12 章对应条目。）
+
+**步骤 4（本机公网，需第 8 章 Caddy 已上线、DNS 已生效）：**
+
+```bash
+curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' https://api.shop.everythingisnumber.cn/ko6TDLzsw6.txt   # 应 200 text/plain
+curl -sS https://api.shop.everythingisnumber.cn/ko6TDLzsw6.txt | cmp - php/public/ko6TDLzsw6.txt                  # 无输出即字节一致
+```
+
+**步骤 5：** 回微信开放平台点「校验」。
+
+**更换校验文件时：** 改两处——`php/public/<新文件名>.txt` 与 `docker/nginx/prod.conf` 的 `location = /<新文件名>.txt`——再重跑步骤 1-4；随后删掉旧文件的 location 行与旧文件本身（不放行＝不留暴露面）。
+
+**常见失败：**
+
+| 现象                     | 原因                                                          | 处理                                                          |
+| ------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| 目标路径 404             | 只放了文件没加 location；或改了配置没 reload（bind mount 内容变化 compose 不感知） | 按步骤 1-2 补齐：加 `location =` 行后重新 `nginx -t` + reload |
+| 200 但内容不符           | 文件带了末尾换行或非字节级复制（`echo` 会追加 `\n`）          | 重写文件（`printf '%s'`），`wc -c` 必须为 32                  |
+| 公网 404 而服务器回环 200 | 第 8 章 Caddy 追加段未上线，或 DNS 未生效                     | 回第 8 章核对，并按第 2 章确认解析                            |
+
+**回滚：** 删除 `docker/nginx/prod.conf` 的 `location = /ko6TDLzsw6.txt` 行 → `./scripts/push-code.sh` → 同步骤 2 的 `nginx -t` + reload。文件本身留在 docroot 无副作用（不放行即不可达）。
+
 ---
 
 ## 11. 回滚总表
