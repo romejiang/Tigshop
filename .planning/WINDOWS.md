@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 3
+open_count: 4
 waived_count: 0
 fixed_count: 0
-total_count: 3
-last_updated: 2026-09-22T19:35:48.616Z
+total_count: 4
+last_updated: 2026-09-24T18:15:09.383Z
 ---
 
 # Broken Windows Ledger
@@ -18,6 +18,7 @@ last_updated: 2026-09-22T19:35:48.616Z
 | 1 | 01 | deviation | .planning/config.json |  | 新增 git.allow_default_branch_commits=true：branching_strategy=none 下 sequential 主树提交的 sanctioned 豁免（01-01 Rule 3） | open |  | 2026-09-19T01:21:08.803Z |  |
 | 2 | 260923-4p7 | unrun-verify | scripts/dev.sh |  | 危险门 down --volumes 的「已确认（输入 YES）」执行分支故意未实测——会真实清除 fastshop_mysql-data/redis-data 与本地已安装态（计划 Task 2 红线）；仅拒绝路径已实测 | open |  | 2026-09-22T19:35:48.519Z |  |
 | 3 | 260923-4p7 | deviation | scripts/README.md |  | 预先存在的未暂存改动把 .env.deploy 模板占位符写成明文口令（DB/Redis 口令与后台管理员口令为同一弱口令；值不在此复述）；本次提交已绕开，但改动仍在工作树，勿用 git add -A 带上 | open |  | 2026-09-22T19:35:48.616Z |  |
+| 4 | 260925-2ut | unmet-truth | php/public/ko6TDLzsw6.txt |  | must_have 真理「公网 https://api.shop.everythingisnumber.cn/ko6TDLzsw6.txt 返回 200 且字节一致」尚未成立——本地一次性容器已证明文件与放行生效（200/text-plain/32B），但服务器 push-code 落位、nginx reload 与微信后台点校验受 D-00 约束须由用户手工执行（命令见 260925-2ut-SUMMARY.md「用户手工执行」节与手册第 10 章新节） | open |  | 2026-09-24T18:15:09.383Z |  |
 
 ````json
 [
@@ -57,6 +58,19 @@ last_updated: 2026-09-22T19:35:48.616Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-09-22T19:35:48.616Z",
+    "resolved_at": null,
+    "milestone": null
+  },
+  {
+    "id": 4,
+    "kind": "unmet-truth",
+    "phase": "260925-2ut",
+    "file": "php/public/ko6TDLzsw6.txt",
+    "line": null,
+    "description": "must_have 真理「公网 https://api.shop.everythingisnumber.cn/ko6TDLzsw6.txt 返回 200 且字节一致」尚未成立——本地一次性容器已证明文件与放行生效（200/text-plain/32B），但服务器 push-code 落位、nginx reload 与微信后台点校验受 D-00 约束须由用户手工执行（命令见 260925-2ut-SUMMARY.md「用户手工执行」节与手册第 10 章新节）",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-09-24T18:15:09.383Z",
     "resolved_at": null,
     "milestone": null
   }

@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 Phase: 02 (服务器 Docker 化部署) — EXECUTING
 Plan: 3 of 3
 Status: Phase complete — ready for verification
-Last activity: 2026-09-23 - Completed quick task 260923-4p7: 本地开发环境 Docker 启停单一入口 scripts/dev.sh（本地双 -f 钉死，与 server/cf.sh 对称）
+Last activity: 2026-09-25 - Completed quick task 260925-2ut: 微信小程序服务器域名校验文件上门（docroot 落位 + nginx 精确放行 + 部署手册新节；服务器侧动作待用户执行）
 
 Progress: [█████░░░░░] 50%
 
@@ -118,6 +118,7 @@ None yet.
 | 12 | .env.local 便捷变量机制（三脚本自动加载，免 export，用户需求） | 2026-09-20 | c027b1d6 | — |
 | 13 | deploy-server 远端重启补 source .env.deploy（UAT 实机发现） | 2026-09-20 | eeb6d79a | — |
 | 260923-4p7 | 本地开发环境 Docker 启停单一入口 scripts/dev.sh（up/down/status/透传；本地双 -f 钉死，与 server/cf.sh 对称） | 2026-09-23 | e4a91c3e | [260923-4p7-scripts-docker-docker-compose-f-docker-c](./quick/260923-4p7-scripts-docker-docker-compose-f-docker-c/) |
+| 260925-2ut | 微信小程序服务器域名校验文件上门：docroot 落位 + nginx 精确放行 + 部署手册新节（服务器侧动作待用户执行） | 2026-09-25 | 294c267d | [260925-2ut-docs-ko6tdlzsw6-txt-493032f4dbc5f28d1cd0](./quick/260925-2ut-docs-ko6tdlzsw6-txt-493032f4dbc5f28d1cd0/) |
 
 ## Deferred Items
 
