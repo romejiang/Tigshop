@@ -184,7 +184,7 @@ class Login extends IndexBaseController
     {
         $mobile = $this->request->all('mobile', '');
         $code = $this->request->all("code", "");
-        $event = "forget_password";
+        $event = "forgetPassword";
         // 验证码判断
         $result = app(UserService::class)->mobileValidate($mobile, $code, $event);
         return $this->success($result);
