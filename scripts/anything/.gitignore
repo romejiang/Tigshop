@@ -1,0 +1,4 @@
+# 本套件实例专有配置的工作副本（含服务器地址、bucket 名、域名结构，绝不入 public 仓库）
+config.env
+# push-code.sh 渲染出的 nginx 片段等留档产物（含本实例域名，同样不入库）
+out/
