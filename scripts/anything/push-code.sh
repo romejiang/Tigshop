@@ -58,8 +58,11 @@ grep -q "https://${H5_DOMAIN}" "$RENDERED" \
   || { echo "[FAIL] 渲染结果未包含 H5_DOMAIN 域名行" >&2; exit 1; }
 grep -q "https://${ADMIN_DOMAIN}" "$RENDERED" \
   || { echo "[FAIL] 渲染结果未包含 ADMIN_DOMAIN 域名行" >&2; exit 1; }
-_expected_lines=$(( $(wc -l < "$TMPL") + 1 ))
-_actual_lines=$(wc -l < "$RENDERED")
+# 行数归一化：macOS/BSD 的 `wc -l < file` 会给数字加**前导空格**（GNU 不会），
+# 不 `tr -d ' '` 则 `[ "$a" = "$b" ]` 字符串比较在本机恒假、在服务器恒真——
+# 本脚本恰恰跑在 Mac 上，实测 `expected=[79] actual=[      79]` 直接卡死部署。
+_expected_lines=$(( $(wc -l < "$TMPL" | tr -d ' ') + 1 ))
+_actual_lines=$(wc -l < "$RENDERED" | tr -d ' ')
 [ "$_expected_lines" = "$_actual_lines" ] \
   || { echo "[FAIL] 渲染结果行数 ${_actual_lines} ≠ 模板行数+1（${_expected_lines}）——只允许加文件头一行" >&2; exit 1; }
 echo "[OK] nginx 片段已渲染：${RENDERED}（模板 + 1 行文件头标记；仅两个 CORS 白名单域名被替换）"
