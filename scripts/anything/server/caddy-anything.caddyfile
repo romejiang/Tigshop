@@ -1,0 +1,43 @@
+# anything 实例的 Caddy drop-in 片段（scripts/anything/ 新增资产）
+#
+# ── ① 落地方式（与 fastshop 实例的「追加既有 Caddyfile」不同）────────────────────────────
+# 把本文件放进 Caddy 的 **drop-in 目录**（文件名由本机 config.env 的 CADDY_SNIPPET 给出，
+# 缺省 30-anything.caddyfile；编号越大加载越晚）。目标机的主 Caddyfile 只做一行
+# `import /etc/caddy/Caddyfile.d/*.caddyfile`，drop-in 是**独立文件**：
+# 不追加进任何既有站点段、不改动既有文件一个字节（同机还托管其他生产站点）。
+# drop-in 目录的绝对路径以 scripts/anything/server/00-preflight.sh 的探测输出为准。
+#
+# ── ② Ansible 托管风险（先读这条）──────────────────────────────────────────────────────
+# 目标机的 Caddyfile 首行是 Ansible 托管签名、`~/` 下存在 `.ansible`。「放进 drop-in 目录」
+# 只是**立即可生效**，但**必须同时把它同步进 Ansible 源**（playbook 的对应模板/文件列表），
+# 否则下次 playbook 运行会把手工文件删掉——HTTPS 段在某次例行运维后突然消失。手册第 8 章同载此条。
+#
+# ── ③ 上线顺序（CR-01 继承，硬约束）────────────────────────────────────────────────────
+# 必须在 php/install.lock 生成**之后**再做本步。安装向导在锁定前对任何可达者开放
+#（渲染版 nginx 的 `^~ /install` 只挡物理路径、挡不住 `/api/install/index` 这种路由形态），
+# 而域名一进证书透明度（CT）日志就会被扫描器发现。把本片段放到安装锁定之后，
+# 公网开放的那一刻系统已是成品形态——安装向导从头到尾只曾在服务器回环上可达。
+#
+# ── ④ DNS 前置，且判据已修正（不同于 fastshop 手册的 dig 判据）──────────────────────────
+# `*.everythingisnumber.cn` 通配 A 记录指向**另一台服务器**：本实例的域名「能解析」不是生效证据。
+# 唯一判据＝解析结果**等于**服务器公网 IP **且不等于**通配基线——
+# 本机执行 `./scripts/anything/dns-check.sh`（DoH + 通配基线对比；本机 dig 一律被代理劫持，不可用）。
+# 判据不成立就上线，Let's Encrypt 的校验会被通配解析夺走，持续失败直到触发速率限制。
+#
+# ── 生效与回滚（零停机）───────────────────────────────────────────────────────────────
+# 先生效前校验、再 reload（两分支按 preflight 探测到的托管方式选一）：
+#   sudo caddy validate --config <主 Caddyfile 路径>
+#   sudo caddy reload   --config <主 Caddyfile 路径>     # 分支一：直接指定配置
+#   sudo systemctl reload caddy                          # 分支二：systemd 托管
+# 回滚：删除本文件 → validate → reload。
+#
+# ── 交付形态：域名占位符（落地时替换，未替换时 validate 会挡下）─────────────────────────
+# 下面站点块的域名是占位符：落地时替换为**本机 config.env 的 API_DOMAIN 值**。
+# 未替换前 `caddy validate` 会直接失败——这正是 validate 挡在 reload 前面的意义（设计内的安全落点，不是故障）。
+#
+# 验证（本机执行，GET 不用 HEAD——HEAD 在 url_route_must 下渲染 500，属框架行为）：
+#   curl -s -o /dev/null -w '%{http_code}\n' https://<API_DOMAIN>/api/common/config/base    # 必须 200
+
+<API_DOMAIN> {
+    reverse_proxy 127.0.0.1:8080
+}
