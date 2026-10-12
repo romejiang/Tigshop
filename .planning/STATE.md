@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 Phase: 02 (服务器 Docker 化部署) — EXECUTING
 Plan: 3 of 3
 Status: Phase complete — ready for verification
-Last activity: 2026-10-10 - Completed quick task 261010-pd9: 修复忘记密码短信验证码恒失败（checkMobile 的 event 字面量对齐已部署前端，1 行）
+Last activity: 2026-10-12 - Completed quick task 261012-mn2: 第二个商城实例 anything 的独立部署套件（scripts/anything/，21 文件；验证状态 Needs Review——服务器首跑待用户执行）
 
 Progress: [█████░░░░░] 50%
 
@@ -102,25 +102,26 @@ None yet.
 
 ### Quick Tasks Completed
 
-| # | Description | Date | Commit | Directory |
-|---|-------------|------|--------|-----------|
-| 260921-1bv | 服务器零编译部署：PHP 成品镜像 Mac 交叉构建 + SSH 流传输，compose 从 build 改为引用预构建镜像 | 2026-09-21 | 910a8f1b | [260921-1bv-php-mac-ssh-compose-build](./quick/260921-1bv-php-mac-ssh-compose-build/) |
-| 2 | 20-install 前置检查误纳 queue 致全新安装卡死：必检改四容器 + 收口 restart queue 自愈（UAT 实机发现） | 2026-09-20 | 7fd6457d | — |
-| 3 | 20-install step2 门禁放行 swoole 提示项（UAT 实机发现） | 2026-09-20 | ac5492ad | — |
-| 4 | 30-verify 向导重访探针改 ASCII 判据（json_encode 中文转义，UAT 实机发现） | 2026-09-20 | b9b0aa87 | — |
-| 5 | oss-upload 凭证改项目内 .env.oss（跨账号 403，UAT 实机发现） | 2026-09-20 | 3876f65a | — |
-| 6 | pipefail/SIGPIPE 竞态清除（cdn-refresh 命中后全脚本 sweep，UAT 实机发现） | 2026-09-20 | 09d29b86 | — |
-| 7 | oss-upload 淘汰 ossutil64 统一走 aliyun CLI（用户决策） | 2026-09-20 | c436f0e4 | — |
-| 8 | deploy-admin/deploy-h5 一键发布脚本（一端一条命令，用户决策） | 2026-09-20 | a7cb3a9a | — |
-| 9 | H5 构建 base /mobile→根（拆分部署资源前缀修复，UAT 实机发现） | 2026-09-20 | baf71c9d | — |
-| 10 | CORS 预检白名单补齐 X-CSRF-Token（登录跨域拦截，UAT 实机发现） | 2026-09-20 | 9bde503d | — |
-| 11 | deploy-server.sh 服务器端一键更新（rsync+重启 php/queue，用户需求） | 2026-09-20 | c78c803a | — |
-| 12 | .env.local 便捷变量机制（三脚本自动加载，免 export，用户需求） | 2026-09-20 | c027b1d6 | — |
-| 13 | deploy-server 远端重启补 source .env.deploy（UAT 实机发现） | 2026-09-20 | eeb6d79a | — |
-| 260923-4p7 | 本地开发环境 Docker 启停单一入口 scripts/dev.sh（up/down/status/透传；本地双 -f 钉死，与 server/cf.sh 对称） | 2026-09-23 | e4a91c3e | [260923-4p7-scripts-docker-docker-compose-f-docker-c](./quick/260923-4p7-scripts-docker-docker-compose-f-docker-c/) |
-| 260925-2ut | 微信小程序服务器域名校验文件上门：docroot 落位 + nginx 精确放行 + 部署手册新节（服务器侧动作待用户执行） | 2026-09-25 | 294c267d | [260925-2ut-docs-ko6tdlzsw6-txt-493032f4dbc5f28d1cd0](./quick/260925-2ut-docs-ko6tdlzsw6-txt-493032f4dbc5f28d1cd0/) |
-| 260925-4g7 | 小程序上传硬墙消除：非法路径 stepTow..vue→stepTwo.vue + manifest 内置正式 AppID + 新增 build-mp-weixin.sh（守门/清空/五道门，主包 9.28MB→1.39MB） | 2026-09-25 | 10d13995 | [260925-4g7-git-mv-view-tigshop-uniapp-src-pages-res](./quick/260925-4g7-git-mv-view-tigshop-uniapp-src-pages-res/) |
-| 261010-pd9 | 忘记密码短信验码恒失败：checkMobile 的 event 写死 forget_password 与前端 forgetPassword 不一致致缓存 key 错位，1 行对齐（线上 nginx 日志实证；邮箱链路经核实无此问题） | 2026-10-10 | d7334a54 | [261010-pd9-login-php-checkmobile-event-forget-passw](./quick/261010-pd9-login-php-checkmobile-event-forget-passw/) |
+| # | Description | Date | Commit | Status | Directory |
+|---|-------------|------|--------|-----------|---|
+| 260921-1bv | 服务器零编译部署：PHP 成品镜像 Mac 交叉构建 + SSH 流传输，compose 从 build 改为引用预构建镜像 | 2026-09-21 | 910a8f1b | — | [260921-1bv-php-mac-ssh-compose-build](./quick/260921-1bv-php-mac-ssh-compose-build/) |
+| 2 | 20-install 前置检查误纳 queue 致全新安装卡死：必检改四容器 + 收口 restart queue 自愈（UAT 实机发现） | 2026-09-20 | 7fd6457d | — | — |
+| 3 | 20-install step2 门禁放行 swoole 提示项（UAT 实机发现） | 2026-09-20 | ac5492ad | — | — |
+| 4 | 30-verify 向导重访探针改 ASCII 判据（json_encode 中文转义，UAT 实机发现） | 2026-09-20 | b9b0aa87 | — | — |
+| 5 | oss-upload 凭证改项目内 .env.oss（跨账号 403，UAT 实机发现） | 2026-09-20 | 3876f65a | — | — |
+| 6 | pipefail/SIGPIPE 竞态清除（cdn-refresh 命中后全脚本 sweep，UAT 实机发现） | 2026-09-20 | 09d29b86 | — | — |
+| 7 | oss-upload 淘汰 ossutil64 统一走 aliyun CLI（用户决策） | 2026-09-20 | c436f0e4 | — | — |
+| 8 | deploy-admin/deploy-h5 一键发布脚本（一端一条命令，用户决策） | 2026-09-20 | a7cb3a9a | — | — |
+| 9 | H5 构建 base /mobile→根（拆分部署资源前缀修复，UAT 实机发现） | 2026-09-20 | baf71c9d | — | — |
+| 10 | CORS 预检白名单补齐 X-CSRF-Token（登录跨域拦截，UAT 实机发现） | 2026-09-20 | 9bde503d | — | — |
+| 11 | deploy-server.sh 服务器端一键更新（rsync+重启 php/queue，用户需求） | 2026-09-20 | c78c803a | — | — |
+| 12 | .env.local 便捷变量机制（三脚本自动加载，免 export，用户需求） | 2026-09-20 | c027b1d6 | — | — |
+| 13 | deploy-server 远端重启补 source .env.deploy（UAT 实机发现） | 2026-09-20 | eeb6d79a | — | — |
+| 260923-4p7 | 本地开发环境 Docker 启停单一入口 scripts/dev.sh（up/down/status/透传；本地双 -f 钉死，与 server/cf.sh 对称） | 2026-09-23 | e4a91c3e | — | [260923-4p7-scripts-docker-docker-compose-f-docker-c](./quick/260923-4p7-scripts-docker-docker-compose-f-docker-c/) |
+| 260925-2ut | 微信小程序服务器域名校验文件上门：docroot 落位 + nginx 精确放行 + 部署手册新节（服务器侧动作待用户执行） | 2026-09-25 | 294c267d | — | [260925-2ut-docs-ko6tdlzsw6-txt-493032f4dbc5f28d1cd0](./quick/260925-2ut-docs-ko6tdlzsw6-txt-493032f4dbc5f28d1cd0/) |
+| 260925-4g7 | 小程序上传硬墙消除：非法路径 stepTow..vue→stepTwo.vue + manifest 内置正式 AppID + 新增 build-mp-weixin.sh（守门/清空/五道门，主包 9.28MB→1.39MB） | 2026-09-25 | 10d13995 | — | [260925-4g7-git-mv-view-tigshop-uniapp-src-pages-res](./quick/260925-4g7-git-mv-view-tigshop-uniapp-src-pages-res/) |
+| 261010-pd9 | 忘记密码短信验码恒失败：checkMobile 的 event 写死 forget_password 与前端 forgetPassword 不一致致缓存 key 错位，1 行对齐（线上 nginx 日志实证；邮箱链路经核实无此问题） | 2026-10-10 | d7334a54 | — | [261010-pd9-login-php-checkmobile-event-forget-passw](./quick/261010-pd9-login-php-checkmobile-event-forget-passw/) |
+| 261012-mn2 | 第二个商城实例 anything 的独立部署套件：scripts/anything/ 21 文件（16 脚本 + nginx 模板 + Caddy 片段 + 配置契约 + 手册），零硬编码、-p anything 钉死 project 名、前端走 Vite .env.production.local 覆盖，fastshop 现有资产逐字节零改动（服务器首跑待用户执行） | 2026-10-12 | ee011193 | Needs Review | [261012-mn2-anything-scripts-anything-fastshop](./quick/261012-mn2-anything-scripts-anything-fastshop/) |
 
 ## Deferred Items
 
