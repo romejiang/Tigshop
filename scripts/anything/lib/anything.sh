@@ -86,11 +86,14 @@ build_cf() {
     echo "[FAIL] 环境变量 INSTANCE 未设置——compose 需要 -p \$INSTANCE；请先在部署目录执行 set -a; . ./.env.deploy; set +a（见手册起栈章）" >&2
     exit 1
   fi
-  CF="docker compose -p \"${INSTANCE}\" -f docker-compose.yml -f docker-compose.prod.yml"
+  CF="docker compose -p ${INSTANCE} -f docker-compose.yml -f docker-compose.prod.yml"
 }
 
 # ── 本机侧 compose 命令前缀（P-01 升级：-p + 双 -f 三件套）──
 # 使用前提：已 load_config（$INSTANCE 已注入）。写入顺序固定为 -p 在 -f 之前，便于与仓库版逐字比对。
 # 语义：-p 覆盖 docker-compose.prod.yml 的 name 键（本机 Compose v5.1.4 实测；服务器 v5.6.0 由
 #       10-up.sh 与 00-preflight.sh 的同一条断言在首跑证明）；双 -f 关闭 override 自动发现。
-CF="docker compose -p \"${INSTANCE:-}\" -f docker-compose.yml -f docker-compose.prod.yml"
+# 引号红线（本机实测）：$CF 是**未加引号展开**使用的（词拆分发生在展开之后），变量值里内嵌的引号
+#   字符会原样进入 argv——若把取值拼成带引号形态，compose 会收到带引号的项目名并报
+#   invalid project name，所有 $CF 调用随之失败。故两处 CF 的 -p 取值一律不加引号。
+CF="docker compose -p ${INSTANCE:-} -f docker-compose.yml -f docker-compose.prod.yml"

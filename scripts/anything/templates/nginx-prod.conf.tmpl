@@ -5,8 +5,8 @@
 # D-11：CORS 双源白名单——白名单内回显 Origin，白名单外为空串（不发有效 ACAO 头，浏览器自动拦截）
 map $http_origin $cors_allow_origin {
     default "";
-    "https://@@H5_DOMAIN@@"    $http_origin;
-    "https://@@ADMIN_DOMAIN@@" $http_origin;
+    "@@H5_DOMAIN@@"    $http_origin;
+    "@@ADMIN_DOMAIN@@" $http_origin;
 }
 
 server {

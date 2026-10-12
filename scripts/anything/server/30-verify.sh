@@ -11,7 +11,11 @@ source "${SCRIPT_DIR}/../lib/anything.sh"
 
 # WR-04：export 兜底——compose 插值依赖环境变量可见性
 export DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/anything}"
-require_var INSTANCE "见手册第 5 章 .env.deploy（第八项渲染标记门与容器名前缀都依赖它）"
+# INSTANCE 是第八项渲染标记门与容器名前缀的取值来源（build_cf 内置空值 [FAIL]）
+if [ -z "${INSTANCE:-}" ]; then
+  echo "[FAIL] 必需环境变量 INSTANCE 未设置——见手册第 5 章 .env.deploy（渲染标记门与容器名前缀都依赖它）" >&2
+  exit 1
+fi
 cd "$DEPLOY_ROOT"
 build_cf
 BASE="http://127.0.0.1:${HTTP_PORT:-8080}"

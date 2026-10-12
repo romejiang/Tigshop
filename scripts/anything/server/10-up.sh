@@ -13,16 +13,22 @@ export DEPLOY_ROOT="${DEPLOY_ROOT:-$HOME/anything}"
 cd "$DEPLOY_ROOT"
 
 # --- 前置检查①：project 名凭据（INSTANCE 来自 .env.deploy，缺它 -p 无从取值） ---
-require_var INSTANCE "见手册起栈章的 .env.deploy 模板（-p 的唯一取值）"
+if [ -z "${INSTANCE:-}" ]; then
+  echo "[FAIL] 必需环境变量 INSTANCE 未设置——compose 需要 -p \$INSTANCE；见手册起栈章的 .env.deploy 模板" >&2
+  exit 1
+fi
 [ -f docker-compose.prod.yml ] || { echo "[FAIL] ${DEPLOY_ROOT} 下无 docker-compose.prod.yml——先在本机执行 ./scripts/anything/push-code.sh" >&2; exit 1; }
 
 # --- 前置检查②：必需变量（引导：创建 DEPLOY_ROOT 内不入 git 的 .env.deploy，以 set -a; source .env.deploy; set +a 注入） ---
 require_var DB_ROOT_PASSWORD "见手册起栈章 .env.deploy 模板"
 require_var DB_PASSWORD "见手册起栈章 .env.deploy 模板"
 require_var REDIS_PASSWORD "见手册起栈章 .env.deploy 模板"
-# 镜像 tag 只能取变量，且必须显式给出：compose 的 PHP_IMAGE 有 `${PHP_IMAGE:-…}` 形式的缺省回退，
+# 镜像 tag 缺省即拒绝：compose 的 PHP_IMAGE 有 `${PHP_IMAGE:-…}` 形式的缺省回退，
 # 该缺省值指向**另一个实例**的镜像 tag——缺键时起栈会静默去用另一实例的镜像
-require_var PHP_IMAGE "见手册起栈章 .env.deploy 模板（缺省时 compose 会回落到另一实例的镜像 tag，必须显式给）"
+if [ -z "${PHP_IMAGE:-}" ]; then
+  echo "[FAIL] 必需环境变量 PHP_IMAGE 未设置——缺省时 compose 会回落到另一实例的镜像 tag，必须显式给（见手册起栈章 .env.deploy 模板）" >&2
+  exit 1
+fi
 
 build_cf
 

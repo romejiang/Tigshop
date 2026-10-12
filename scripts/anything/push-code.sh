@@ -37,7 +37,7 @@ ssh -o ConnectTimeout=5 "${DEPLOY_USER}@${SERVER_HOST}" 'command -v rsync >/dev/
 # 为什么必须渲染：docker/nginx/prod.conf 的 CORS 白名单写的是**另一个实例**的两个前端域名
 #（map $http_origin 只回显白名单内的 Origin，其余为空串）；anything 的服务器挂的就是这份文件，
 # 不换白名单，anything 的前端跨域一律被浏览器拦死（症状像「后端坏了」）。
-# 渲染规则：两个占位符 → 本实例的 H5/admin 域名；其余逐字节不动；文件头只加一行标记。
+# 渲染规则：两个占位符（各承载完整 URL）→ 本实例的 H5/admin 完整 URL；其余逐字节不动；文件头只加一行标记。
 TMPL="${SCRIPT_DIR}/templates/nginx-prod.conf.tmpl"
 OUT_DIR="${SCRIPT_DIR}/out"
 RENDERED="${OUT_DIR}/nginx-prod.conf"
@@ -45,8 +45,8 @@ mkdir -p "$OUT_DIR"
 {
   echo "# rendered by scripts/anything/push-code.sh for instance ${INSTANCE}"
   # 占位符按**行**替换，只动 CORS 白名单那两行；其余行原样穿透
-  sed -e 's|^    "https://@@H5_DOMAIN@@"    $http_origin;$|    "https://'"${H5_DOMAIN}"'"    $http_origin;|' \
-      -e 's|^    "https://@@ADMIN_DOMAIN@@" $http_origin;$|    "https://'"${ADMIN_DOMAIN}"'" $http_origin;|' \
+  sed -e 's|^    "@@H5_DOMAIN@@"    $http_origin;$|    "https://'"${H5_DOMAIN}"'"    $http_origin;|' \
+      -e 's|^    "@@ADMIN_DOMAIN@@" $http_origin;$|    "https://'"${ADMIN_DOMAIN}"'" $http_origin;|' \
       "$TMPL"
 } > "$RENDERED"
 
