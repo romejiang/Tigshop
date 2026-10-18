@@ -27,18 +27,27 @@ printf '%s' "$ALIYUN_PROFILES" | grep -q 'everything' \
   || { echo "[FAIL] aliyun CLI 未配置 profile everything——请先执行 aliyun configure --profile everything（见 scripts/README.md 前端发布章节）" >&2; exit 1; }
 echo "[OK] 前置检查通过：aliyun CLI / profile everything 齐备（D-16）"
 
-# --- 主逻辑：目标端加速域名做一次目录级刷新，返回的 RefreshTaskId 原样打印供控制台核对 ---
+# --- 主逻辑：目标端新加速域名的 HTTP/HTTPS 各做一次目录级刷新，返回 RefreshTaskId 供控制台核对 ---
+# 新 CDN 两种协议都直接提供页面；逐协议刷新避免任一侧继续提供旧入口资产。
 SUBMITTED=0
 if [ "$SIDE" = "admin" ] || [ "$SIDE" = "all" ]; then
-  echo "--- 刷新 https://admin.shop.everythingisnumber.cn/ （目录级，D-09） ---"
+  echo "--- 刷新 https://admin.zhiditang.com/ （目录级，D-09） ---"
   aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
-    --ObjectPath 'https://admin.shop.everythingisnumber.cn/' --ObjectType Directory
+    --ObjectPath 'https://admin.zhiditang.com/' --ObjectType Directory
+  SUBMITTED=$((SUBMITTED + 1))
+  echo "--- 刷新 http://admin.zhiditang.com/ （目录级） ---"
+  aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
+    --ObjectPath 'http://admin.zhiditang.com/' --ObjectType Directory
   SUBMITTED=$((SUBMITTED + 1))
 fi
 if [ "$SIDE" = "h5" ] || [ "$SIDE" = "all" ]; then
-  echo "--- 刷新 https://h5.shop.everythingisnumber.cn/ （目录级，D-08） ---"
+  echo "--- 刷新 https://h5.zhiditang.com/ （目录级，D-08） ---"
   aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
-    --ObjectPath 'https://h5.shop.everythingisnumber.cn/' --ObjectType Directory
+    --ObjectPath 'https://h5.zhiditang.com/' --ObjectType Directory
+  SUBMITTED=$((SUBMITTED + 1))
+  echo "--- 刷新 http://h5.zhiditang.com/ （目录级） ---"
+  aliyun cdn RefreshObjectCaches --profile everything --region cn-beijing \
+    --ObjectPath 'http://h5.zhiditang.com/' --ObjectType Directory
   SUBMITTED=$((SUBMITTED + 1))
 fi
 

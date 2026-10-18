@@ -26,8 +26,8 @@ fail_guard() {
 
 [ -f "$ENV_FILE" ] || fail_guard "${ENV_FILE} 不存在"
 # 整行精确匹配（允许行尾空白/CRLF）；值被改错（如指向 localhost）同样拒绝打包
-grep -q '^VITE_API_URL=https://api.shop.everythingisnumber.cn[[:space:]]*$' "$ENV_FILE" \
-  || fail_guard "${ENV_FILE} 缺少目标值 VITE_API_URL=https://api.shop.everythingisnumber.cn"
+grep -q '^VITE_API_URL=https://api.zhiditang.com[[:space:]]*$' "$ENV_FILE" \
+  || fail_guard "${ENV_FILE} 缺少目标值 VITE_API_URL=https://api.zhiditang.com"
 grep -q '^VITE_API_PREFIX=/api/[[:space:]]*$' "$ENV_FILE" \
   || fail_guard "${ENV_FILE} 缺少目标值 VITE_API_PREFIX=/api/"
 # 第三条为本脚本特有，且是下方「删除产物 static/mini」动作的安全前提：
@@ -108,8 +108,8 @@ fi
 echo "[ OK ] 门 2 非法路径：产物内无含 '..' 的路径"
 
 # 门 3：API 域名注入抽查（与 build-h5.sh 同口径）
-if ! grep -rq --include='*.js' 'api\.shop\.everythingisnumber\.cn' "$DIST_DIR"; then
-  echo "[FAIL] 产物 js 中未抽查到 api.shop.everythingisnumber.cn——API 地址未注入，请检查 ${ENV_FILE}" >&2
+if ! grep -rq --include='*.js' 'api\.zhiditang\.com' "$DIST_DIR"; then
+  echo "[FAIL] 产物 js 中未抽查到 api.zhiditang.com——API 地址未注入，请检查 ${ENV_FILE}" >&2
   exit 1
 fi
 echo "[ OK ] 门 3 域名注入：产物 js 已抽查到 API 域名"

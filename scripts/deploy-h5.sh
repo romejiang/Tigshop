@@ -12,10 +12,10 @@ echo "--- [1/3] 构建（守门断言 + uni build:h5） ---"
 "$SCRIPT_DIR/build-h5.sh"
 echo "--- [2/3] OSS 上传 → oss://h5-shop-yang/ ---"
 "$SCRIPT_DIR/oss-upload.sh" h5
-echo "--- [3/3] CDN 刷新 → h5.shop.everythingisnumber.cn ---"
+echo "--- [3/3] CDN 刷新 → h5.zhiditang.com ---"
 "$SCRIPT_DIR/cdn-refresh.sh" h5
 
 echo ""
 echo "H5 发布完成。验证（CDN 刷新通常数分钟内生效，可加 ?v=随机值绕过缓存）："
-echo "  curl -s -o /dev/null -w '%{http_code}\n' https://h5.shop.everythingisnumber.cn/"
-echo "  curl -s -o /dev/null -w '%{http_code}\n' https://h5.shop.everythingisnumber.cn/pages/index/index   # 深链须 200"
+echo "  curl -s -o /dev/null -w '%{http_code}\n' https://h5.zhiditang.com/"
+echo "  curl -s -o /dev/null -w '%{http_code}\n' https://h5.zhiditang.com/pages/index/index   # 深链须 200"

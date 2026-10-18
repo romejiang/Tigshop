@@ -12,9 +12,9 @@ echo "--- [1/3] 构建（守门断言 + vite build） ---"
 "$SCRIPT_DIR/build-admin.sh"
 echo "--- [2/3] OSS 上传 → oss://admin-shop-yang/ ---"
 "$SCRIPT_DIR/oss-upload.sh" admin
-echo "--- [3/3] CDN 刷新 → admin.shop.everythingisnumber.cn ---"
+echo "--- [3/3] CDN 刷新 → admin.zhiditang.com ---"
 "$SCRIPT_DIR/cdn-refresh.sh" admin
 
 echo ""
 echo "Admin 发布完成。验证（CDN 刷新通常数分钟内生效，可加 ?v=随机值绕过缓存）："
-echo "  curl -s -o /dev/null -w '%{http_code}\n' https://admin.shop.everythingisnumber.cn/"
+echo "  curl -s -o /dev/null -w '%{http_code}\n' https://admin.zhiditang.com/"
