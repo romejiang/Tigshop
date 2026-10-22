@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-19 after Phase 1)
 Phase: 02 (服务器 Docker 化部署) — EXECUTING
 Plan: 3 of 3
 Status: Phase complete — ready for verification
-Last activity: 2026-10-18 - Completed quick task 261018-wzv: 在 AGENTS.md 记录阿里云 CDN 创建与优化 Runbook
+Last activity: 2026-10-22 - Completed quick task 261022-mdd: PHP 基础镜像固定为 8.3.36，修复 CVE-2026-109618/109619 并完成两台服务器部署验证
 
 Progress: [█████░░░░░] 50%
 
@@ -123,6 +123,7 @@ None yet.
 | 261010-pd9 | 忘记密码短信验码恒失败：checkMobile 的 event 写死 forget_password 与前端 forgetPassword 不一致致缓存 key 错位，1 行对齐（线上 nginx 日志实证；邮箱链路经核实无此问题） | 2026-10-10 | d7334a54 | — | [261010-pd9-login-php-checkmobile-event-forget-passw](./quick/261010-pd9-login-php-checkmobile-event-forget-passw/) |
 | 261012-mn2 | 第二个商城实例 anything 的独立部署套件：scripts/anything/ 21 文件（16 脚本 + nginx 模板 + Caddy 片段 + 配置契约 + 手册），零硬编码、-p anything 钉死 project 名、前端走 Vite .env.production.local 覆盖，fastshop 现有资产逐字节零改动（服务器首跑待用户执行） | 2026-10-12 | ee011193 | Needs Review | [261012-mn2-anything-scripts-anything-fastshop](./quick/261012-mn2-anything-scripts-anything-fastshop/) |
 | 261018-wzv | 在 AGENTS.md 记录阿里云 CDN 创建与优化 Runbook：DNS 归属验证、CNAME、参考配置白名单、私有 OSS 回源、目标回读与 HTTPS 证书例外 | 2026-10-18 | 041fae1b | — | [261018-wzv-agents-md-cdn-everything-profile-dns-add](./quick/261018-wzv-agents-md-cdn-everything-profile-dns-add/) |
+| 261022-mdd | PHP 安全升级：基础镜像固定 `php:8.3.36-fpm`，重建 fastshop/anything 的 php+queue 并验证 API；修复 CVE-2026-109618、CVE-2026-109619 | 2026-10-22 | 28e11e85 | — | [261022-mdd-php-docker-php-dockerfile-from-php-8-3-f](./quick/261022-mdd-php-docker-php-dockerfile-from-php-8-3-f/) |
 
 ## Deferred Items
 
