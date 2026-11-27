@@ -411,6 +411,7 @@ class Config extends AdminBaseController
             'aliPaySettings' => [
                 'useAlipay' => 0, // 是否启用支付宝支付；0-关闭，1-开启
                 'alipayAppid' => '', // 支付宝APPID
+                'alipayMobileAppid' => '', // 移动应用支付宝APPID
                 'alipayRsaPrivateKey' => '', // 应用私钥
                 'alipayRsaPublicKey' => '', // 支付宝公钥
             ],
@@ -1165,6 +1166,7 @@ class Config extends AdminBaseController
         $item = app(ConfigService::class)->getConfigByBizCode([
             'useAlipay',
             'alipayAppid',
+            'alipayMobileAppid',
             'alipayRsaPrivateKey',
             'alipayRsaPublicKey',
         ]);
